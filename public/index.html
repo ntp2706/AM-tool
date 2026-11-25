@@ -286,6 +286,7 @@ select option:hover,select option:checked{background:var(--green)!important;colo
         <div class="field conditional-field" id="invoiceTypeField" hidden><label for="invoiceType">Loại hóa đơn</label><select id="invoiceType"><option>Hóa đơn thường</option><option>MTT thường</option><option>MTT cho hộ kinh doanh</option><option>Xăng dầu thường</option><option>Xăng dầu MTT</option></select></div>
         <div class="field conditional-field" id="designFeeField" hidden><label for="designFee">Phí thiết kế mẫu</label><select id="designFee"><option>Không</option><option>Có</option></select></div>
         <div class="field conditional-field" id="vanField" hidden><label for="vanPlan">VNPT VAN</label><select id="vanPlan"><option>10</option><option>100</option><option>1000</option><option>MAX</option></select></div>
+        <div class="field conditional-field" id="bhxhCodeField" hidden><label for="maBHXH">Mã BHXH</label><input id="maBHXH" placeholder="Nhập mã BHXH"></div>
         <div class="field conditional-field" id="packageQuantityField" hidden><label for="packageQuantity">Số lượng hóa đơn</label><input id="packageQuantity" type="number" min="1" step="1" placeholder="Nhập số lượng"></div>
         <div class="field" hidden><label for="amountInput">Đọc số tiền thành chữ</label><input id="amountInput" type="number" step="1" inputmode="decimal" placeholder="Nhập số tiền (VD: 1500000)"><output id="amountInWords" class="amount-words" aria-live="polite"></output></div>
         <div class="field"><label>Thao tác hồ sơ</label><div class="actions"><div class="contract-total">Tổng giá trị hợp đồng<output id="contractTotal" aria-live="polite">—</output></div><button class="btn btn-primary" type="button" id="exportBtn">⇩ Xuất file</button></div></div>
@@ -721,15 +722,16 @@ const exportChoiceModal=document.getElementById('exportChoiceModal');
 let resolveExportChoice=null;
 function chooseExportMode(business){
  const isHddt=business==='hoadondientu';
- const supportsEcontract=['cadonvi','cacanhan','hoadondientu'].includes(business);
- document.getElementById('exportChoiceTitle').textContent=isHddt?'Chọn định dạng xuất file':'Chọn cách xuất file';
- exportChoiceModal.querySelector('p').textContent=isHddt
+ const isBhxh=business==='bhxh';
+ const supportsEcontract=['cadonvi','cacanhan','hoadondientu','bhxh'].includes(business);
+ document.getElementById('exportChoiceTitle').textContent=isHddt||isBhxh?'Chọn định dạng xuất file':'Chọn cách xuất file';
+ exportChoiceModal.querySelector('p').textContent=isHddt||isBhxh
   ?'Chọn xuất hợp đồng DOCX hoặc file Excel eContract.'
   :supportsEcontract
    ?'Xuất ngay để tải DOCX, tách PDF phục vụ ký điện tử, hoặc xuất Excel eContract.'
    :'Xuất ngay để tải DOCX như hiện tại, hoặc tách PDF phục vụ ký điện tử.';
- document.getElementById('exportNowBtn').textContent=isHddt?'Xuất file DOCX':'Xuất ngay';
- document.getElementById('exportSplitBtn').hidden=isHddt;
+ document.getElementById('exportNowBtn').textContent=isHddt||isBhxh?'Xuất file DOCX':'Xuất ngay';
+ document.getElementById('exportSplitBtn').hidden=isHddt||isBhxh;
  document.getElementById('exportEcontractBtn').hidden=!supportsEcontract;
  exportChoiceModal.hidden=false;
  document.getElementById('exportNowBtn').focus();
@@ -952,7 +954,7 @@ document.querySelector('.form-grid').addEventListener('change',event=>{
 document.getElementById('exportBtn').addEventListener('click',async event=>{
  const rawBusiness=businessCombo.value;
  const business=businessKey(rawBusiness);
- const supportedBusinessTypes=['webhosting','cadonvi','cacanhan','ca&bhxh','combohkd','hkdcu','pharmacy','hoadondientu','nq66'];
+ const supportedBusinessTypes=['webhosting','cadonvi','cacanhan','ca&bhxh','bhxh','combohkd','hkdcu','pharmacy','hoadondientu','nq66'];
  console.info('[EXPORT] Kiểm tra loại hình trước khi xuất',{
   selected:rawBusiness,
   normalized:business,
@@ -971,7 +973,7 @@ document.getElementById('exportBtn').addEventListener('click',async event=>{
   alert('Hiện tại chức năng xuất file chưa hỗ trợ loại hình này.');
   return;
  }
- const mode=['cadonvi','cacanhan','ca&bhxh','hoadondientu'].includes(business)?await chooseExportMode(business):'now';
+ const mode=['cadonvi','cacanhan','ca&bhxh','bhxh','hoadondientu'].includes(business)?await chooseExportMode(business):'now';
  if(!mode)return;
  button.disabled=true;
  button.textContent=mode==='split'?'Đang tách file…':mode==='excel'?'Đang xuất Excel…':'Đang xuất…';
@@ -1103,6 +1105,24 @@ function getPackageDurationPlaceholders(packageName){
  return{
   thoiHan:`${match[1]} ${unit}`,
   soThangBangChu:DOC_SO_TIEN(duration,unit)
+ };
+}
+function getBhxhPlaceholders(packageName,vanPlan){
+ const checked='\u2612',unchecked='\u2610';
+ const durationOptions=[18,33,48,60];
+ const selectedDuration=durationOptions.find(months=>new RegExp(`(^|\\D)${months}\\s*tháng`,'i').test(packageName));
+ const vanFields={'10':'V10','100':'V100','1000':'V1000','MAX':'VMAX'};
+ const selectedVanField=vanFields[vanPlan];
+ if(!selectedVanField)throw new Error('Giá trị VNPT VAN không hợp lệ.');
+ return{
+  '18t':selectedDuration===18?checked:unchecked,
+  '33t':selectedDuration===33?checked:unchecked,
+  '48t':selectedDuration===48?checked:unchecked,
+  '60t':selectedDuration===60?checked:unchecked,
+  V10:selectedVanField==='V10'?checked:unchecked,
+  V100:selectedVanField==='V100'?checked:unchecked,
+  V1000:selectedVanField==='V1000'?checked:unchecked,
+  VMAX:selectedVanField==='VMAX'?checked:unchecked
  };
 }
 const exportScriptPromises={};
@@ -1287,6 +1307,7 @@ async function exportContract({splitForSignature=false,outputFormat='docx'}={}){
   soCccdDaiDienA:document.getElementById('idnumber').value.trim(),
   noiCapCccdA:document.getElementById('issueplace').value,
   ngayCapCccdA:document.getElementById('issuedate').value.trim(),
+  maBHXH:business==='bhxh'?document.getElementById('maBHXH').value.trim():'',
   loaiHinhDN:isNq66
    ?document.getElementById('businessEntityType').value==='custom'
     ?document.getElementById('businessEntityOther').value.trim()
@@ -1302,6 +1323,7 @@ async function exportContract({splitForSignature=false,outputFormat='docx'}={}){
   nguoiKyXacNhan:document.getElementById('signer').value.trim(),
   ...(isNq66?{}:getInstallTypePlaceholders(document.getElementById('installType').value)),
   ...(isNq66?{}:getPackageSelectionPlaceholders(packageName)),
+  ...(business==='bhxh'?getBhxhPlaceholders(packageName,document.getElementById('vanPlan').value):{}),
   ...getPackageDurationPlaceholders(packageName),
   tenMien:document.getElementById('websiteDomain').value.trim(),
   goiCuoc:packageName,
@@ -1333,8 +1355,8 @@ async function exportContract({splitForSignature=false,outputFormat='docx'}={}){
   .replace(/[. ]+$/,'');
  const filenameBase=`${safeOwner} ${safeBusiness} ${Ngay}.${Thang}.${Nam}`;
  if(outputFormat==='excel'){
-  if(!['cadonvi','cacanhan','hoadondientu'].includes(business)){
-   throw new Error('Xuất Excel eContract chỉ áp dụng cho CA đơn vị, CA cá nhân và HDDT.');
+  if(!['cadonvi','cacanhan','hoadondientu','bhxh'].includes(business)){
+   throw new Error('Xuất Excel eContract chỉ áp dụng cho CA đơn vị, CA cá nhân, BHXH và HDDT.');
   }
   const tokenEcontractValues=isCA
    ?tokenRows[0]||{
@@ -1359,8 +1381,8 @@ async function exportContract({splitForSignature=false,outputFormat='docx'}={}){
   downloadExportFile(await response.blob(),filename);
   return;
  }
- const templateType=isWebHosting?'web-hosting':isHddt?'hoadon-dien-tu':isNq66?'nq66':business==='cacanhan'?'ca-ca-nhan':business==='ca&bhxh'?'ca-bhxh':business==='combohkd'?'combo-hkd':business==='hkdcu'?'hkd-cu':business==='pharmacy'?'pharmacy':'ca-don-vi';
- const templateCount=['ca-ca-nhan','pharmacy','hoadon-dien-tu','nq66'].includes(templateType)?2:1;
+ const templateType=isWebHosting?'web-hosting':isHddt?'hoadon-dien-tu':isNq66?'nq66':business==='cacanhan'?'ca-ca-nhan':business==='ca&bhxh'?'ca-bhxh':business==='bhxh'?'bhxh':business==='combohkd'?'combo-hkd':business==='hkdcu'?'hkd-cu':business==='pharmacy'?'pharmacy':'ca-don-vi';
+ const templateCount=['ca-ca-nhan','pharmacy','hoadon-dien-tu','nq66','bhxh'].includes(templateType)?2:1;
  const files=await Promise.all(Array.from({length:templateCount},async(_,templateIndex)=>{
   const prefix=templateType==='nq66'
    ?templateIndex===0?'Tờ khai':'Hợp đồng'
@@ -1547,6 +1569,7 @@ function syncServiceOptions(value){
  setConditionalField('websiteDomainField',type==='webhosting');
  setConditionalField('websiteDesignField',type==='webhosting');
  setConditionalField('vanField',['ca&bhxh','bhxh'].includes(type));
+ setConditionalField('bhxhCodeField',type==='bhxh');
 }
 function syncPackageQuantity(packageName){
  const type=businessKey(businessCombo.value);

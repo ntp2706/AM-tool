@@ -18,6 +18,7 @@ const CONTRACT_TEMPLATE_IDS = {
   ],
   'ca-don-vi': ['1029H9MuXITcFi_1mauBTMSaxHiTh7xGr'],
   'ca-bhxh': ['1thLwiljnkJiqVo1UbSCkmO0OnDhbKOUp'],
+  bhxh: ['1Eib33iePoKlq0jVLekrHhvP7XDm0FYLP', '1gctxJvc-tkPsdEYappuyMdc994Br1T_H'],
   'combo-hkd': ['1KbsVIo77oZz7yJADObXuwEnPPqvopD7-'],
   'hkd-cu': ['1V1_MVb4R0E_5ttsEmhqAyM4SlCaGKcsJ'],
   pharmacy: ['12Eg6KsLOyOjZZRo4Y0HO_rTAJ9O0xfrU', '1k8O-FlEBDZJ-EaMR-y3Kd9zJ5LTmRjbs'],
@@ -38,9 +39,11 @@ const ECONTRACT_TEMPLATE_IDS = {
   cadonvi: '1Pb06tFY7BZ9Y_cp-HioITHti9SXh_Y2i',
   cacanhan: '1lRFtM7xzXimr7BrOGnXWGHEcp6a7Stxw',
   hoadondientu: '11lrYiWrsFHPQAAQ8vJxByG75oN6OYUe7',
+  bhxh: '1OkyNIyWYUYgGmGZSEfPl76fOiKb7iIfa',
 };
 const ECONTRACT_CHECKBOX_FIELDS = new Set([
   'capMoi', 'giaHan', 'TokenHSM', 'SmartCA', '1nam', '2nam', '3nam', 'coBan', 'nangCao',
+  'V10', 'V100', 'V1000', 'VMAX', '18t', '33t', '48t', '60t',
 ]);
 const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -50,8 +53,9 @@ const TEMPLATE_FIELDS = [
   'chucVuDaiDienA', 'soCccdDaiDienA', 'noiCapCccdA', 'ngayCapCccdA', 'loaiHinhDN', 'xaPhuong',
   'nguoiLienHeA', 'nguoiLienHeB', 'chucVuNguoiLienHeA', 'chucVuNguoiLienHeB', 'sdtLienHeA',
   'emailLienHeA', 'nguoiNghiemThuA', 'nguoiKyXacNhan', 'tenMien', 'goiCuoc',
-  'thoiHan', 'soThangBangChu',
+  'thoiHan', 'soThangBangChu', 'maBHXH',
   'capMoi', 'giaHan', 'TokenHSM', 'SmartCA', '1nam', '2nam', '3nam', 'coBan', 'nangCao',
+  '18t', '33t', '48t', '60t', 'V10', 'V100', 'V1000', 'VMAX',
   'donGiaSauThue', 'donGiaTruocThue', 'cuocDVBoSung', 'soTB', 'thanhTienTruocThue',
   'soLuongHD', 'soHDBBNT', 'tongTienTruocThue', 'thueVAT', 'thanhTienSauThue',
   'tongGiaTriHopDong', 'soTienBangChu',
