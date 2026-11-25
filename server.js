@@ -18,6 +18,7 @@ const CONTRACT_TEMPLATE_IDS = {
   ],
   'ca-don-vi': ['1029H9MuXITcFi_1mauBTMSaxHiTh7xGr'],
   'ca-bhxh': ['1thLwiljnkJiqVo1UbSCkmO0OnDhbKOUp'],
+  'ca-bhxh-hddt': ['1ogmekMxFdNe1jygPciLHEEkC8G2OqYOl'],
   bhxh: ['1Eib33iePoKlq0jVLekrHhvP7XDm0FYLP', '1gctxJvc-tkPsdEYappuyMdc994Br1T_H'],
   'combo-hkd': ['1KbsVIo77oZz7yJADObXuwEnPPqvopD7-'],
   'hkd-cu': ['1V1_MVb4R0E_5ttsEmhqAyM4SlCaGKcsJ'],
@@ -58,6 +59,7 @@ const TEMPLATE_FIELDS = [
   '18t', '33t', '48t', '60t', 'V10', 'V100', 'V1000', 'VMAX',
   'donGiaSauThue', 'donGiaTruocThue', 'cuocDVBoSung', 'soTB', 'thanhTienTruocThue',
   'soLuongHD', 'soHDBBNT', 'tongTienTruocThue', 'thueVAT', 'thanhTienSauThue',
+  'goiCuoc1', 'thanhTienSauThue1', 'goiCuoc2', 'thanhTienSauThue2',
   'tongGiaTriHopDong', 'soTienBangChu',
 ];
 const TOKEN_TEMPLATE_FIELDS = [
@@ -552,7 +554,7 @@ http.createServer(async (req, res) => {
 
       const zip = new PizZip(template);
       const isCaPersonalTemplate = templateType === 'ca-ca-nhan' && templateIndex === 1;
-      const supportsTokenRows = ['ca-don-vi', 'ca-bhxh', 'ca-ca-nhan'].includes(templateType);
+      const supportsTokenRows = ['ca-don-vi', 'ca-bhxh', 'ca-bhxh-hddt', 'ca-ca-nhan'].includes(templateType);
       if (supportsTokenRows) {
         for (const [name, file] of Object.entries(zip.files)) {
           if (!name.startsWith('word/') || !name.endsWith('.xml') || file.dir) continue;

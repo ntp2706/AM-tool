@@ -267,7 +267,8 @@ select option:hover,select option:checked{background:var(--green)!important;colo
       <div class="column">
         <div class="field"><label for="businessInput">Loại hình</label><div class="combo" id="businessCombo"><input id="businessInput" autocomplete="off" role="combobox" aria-expanded="false"><span class="caret" aria-hidden="true"></span><div class="combo-pop" role="listbox"></div></div></div>
         <div class="field" id="installTypeField"><label for="installType">Kiểu lắp đặt</label><select id="installType"><option value="" selected disabled>Chọn kiểu lắp đặt</option><option>Cấp mới</option><option>Gia hạn</option></select></div>
-        <div class="field"><label for="packageInput">Gói cước</label><div class="combo" id="packageCombo"><input id="packageInput" autocomplete="off" role="combobox" aria-expanded="false"><span class="caret" aria-hidden="true"></span><div class="combo-pop" role="listbox"></div></div></div>
+        <div class="field"><label id="packageLabel" for="packageInput">Gói cước</label><div class="combo" id="packageCombo"><input id="packageInput" autocomplete="off" role="combobox" aria-expanded="false"><span class="caret" aria-hidden="true"></span><div class="combo-pop" role="listbox"></div></div></div>
+        <div class="field conditional-field" id="package2Field" hidden><label for="packageInput2">Gói cước Hóa đơn điện tử</label><div class="combo" id="packageCombo2"><input id="packageInput2" autocomplete="off" role="combobox" aria-expanded="false"><span class="caret" aria-hidden="true"></span><div class="combo-pop" role="listbox"></div></div></div>
         <div class="field conditional-field" id="businessEntityField" hidden>
           <label for="businessEntityType">Loại hình doanh nghiệp</label>
           <select id="businessEntityType"><option value="" selected disabled>Chọn loại hình doanh nghiệp</option><option value="Công ty TNHH">Công ty TNHH</option><option value="Doanh nghiệp tư nhân">Doanh nghiệp tư nhân</option><option value="custom">Tự nhập</option></select>
@@ -723,15 +724,18 @@ let resolveExportChoice=null;
 function chooseExportMode(business){
  const isHddt=business==='hoadondientu';
  const isBhxh=business==='bhxh';
+ const isCombined=business==='ca&bhxh&hddt';
  const supportsEcontract=['cadonvi','cacanhan','hoadondientu','bhxh'].includes(business);
  document.getElementById('exportChoiceTitle').textContent=isHddt||isBhxh?'Chọn định dạng xuất file':'Chọn cách xuất file';
- exportChoiceModal.querySelector('p').textContent=isHddt||isBhxh
+ exportChoiceModal.querySelector('p').textContent=isCombined
+  ?'Xuất ngay để tải file DOCX.'
+  :isHddt||isBhxh
   ?'Chọn xuất hợp đồng DOCX hoặc file Excel eContract.'
   :supportsEcontract
    ?'Xuất ngay để tải DOCX, tách PDF phục vụ ký điện tử, hoặc xuất Excel eContract.'
    :'Xuất ngay để tải DOCX như hiện tại, hoặc tách PDF phục vụ ký điện tử.';
  document.getElementById('exportNowBtn').textContent=isHddt||isBhxh?'Xuất file DOCX':'Xuất ngay';
- document.getElementById('exportSplitBtn').hidden=isHddt||isBhxh;
+ document.getElementById('exportSplitBtn').hidden=isHddt||isBhxh||isCombined;
  document.getElementById('exportEcontractBtn').hidden=!supportsEcontract;
  exportChoiceModal.hidden=false;
  document.getElementById('exportNowBtn').focus();
@@ -824,7 +828,7 @@ caImportInput.addEventListener('change',event=>{
  caImportDropzone.classList.remove('dragover');
 }));
 caImportDropzone.addEventListener('drop',event=>importCaFile(event.dataTransfer.files[0]));
-const requiredBusinessTypes=new Set(['cadonvi','cacanhan','ca&bhxh','bhxh','combohkd']);
+const requiredBusinessTypes=new Set(['cadonvi','cacanhan','ca&bhxh','ca&bhxh&hddt','bhxh','combohkd']);
 const websiteDesign=document.getElementById('websiteDesign');
 let CuocDVBoSung=Number(websiteDesign.value||0);
 function syncCuocDVBoSung(){
@@ -857,6 +861,7 @@ function normalizedContractBusiness(){
  if(['cadonvi','cacanhan'].includes(type))return /smartca/i.test(packageName)?'VNPT SmartCA':'VNPT CA';
  return ({
   'ca&bhxh':'VNPT CA & BHXH',
+  'ca&bhxh&hddt':'VNPT CA & BHXH & HDDT',
   hoadondientu:'VNPT HDDT',
   bhxh:'VNPT BHXH',
   combohkd:'VNPT CA HKD HDDT',
@@ -954,7 +959,7 @@ document.querySelector('.form-grid').addEventListener('change',event=>{
 document.getElementById('exportBtn').addEventListener('click',async event=>{
  const rawBusiness=businessCombo.value;
  const business=businessKey(rawBusiness);
- const supportedBusinessTypes=['webhosting','cadonvi','cacanhan','ca&bhxh','bhxh','combohkd','hkdcu','pharmacy','hoadondientu','nq66'];
+ const supportedBusinessTypes=['webhosting','cadonvi','cacanhan','ca&bhxh','ca&bhxh&hddt','bhxh','combohkd','hkdcu','pharmacy','hoadondientu','nq66'];
  console.info('[EXPORT] Kiểm tra loại hình trước khi xuất',{
   selected:rawBusiness,
   normalized:business,
@@ -973,7 +978,7 @@ document.getElementById('exportBtn').addEventListener('click',async event=>{
   alert('Hiện tại chức năng xuất file chưa hỗ trợ loại hình này.');
   return;
  }
- const mode=['cadonvi','cacanhan','ca&bhxh','bhxh','hoadondientu'].includes(business)?await chooseExportMode(business):'now';
+ const mode=['cadonvi','cacanhan','ca&bhxh','ca&bhxh&hddt','bhxh','hoadondientu'].includes(business)?await chooseExportMode(business):'now';
  if(!mode)return;
  button.disabled=true;
  button.textContent=mode==='split'?'Đang tách file…':mode==='excel'?'Đang xuất Excel…':'Đang xuất…';
@@ -1007,8 +1012,18 @@ const CONDITIONAL_PACKAGE_SHEETS={
  bhxh:{control:'vanPlan',prompt:'Chọn VNPT VAN trước',sheets:{'10':'BHXH10','100':'BHXH100','1000':'BHXH1000','MAX':'BHXHMAX'}},
  hoadondientu:{control:'invoiceType',prompt:'Chọn loại hóa đơn trước',sheets:{'Hóa đơn thường':'HDDTThuong','MTT thường':'MTTThuong','MTT cho hộ kinh doanh':'MTTHKD','Xăng dầu thường':'PetroThuong','Xăng dầu MTT':'PetroMTT'}}
 };
+function getPackageSheets(type){
+ if(type==='ca&bhxh&hddt'){
+ return{
+  primary:CONDITIONAL_PACKAGE_SHEETS['ca&bhxh'].sheets[document.getElementById('vanPlan').value],
+  secondary:CONDITIONAL_PACKAGE_SHEETS.hoadondientu.sheets[document.getElementById('invoiceType').value]
+ };
+ }
+ const rule=CONDITIONAL_PACKAGE_SHEETS[type];
+ return{primary:rule?rule.sheets[document.getElementById(rule.control).value]:PACKAGE_SHEETS[type]};
+}
 // Dự phòng khi không tải được sheet LoaiHinh
-const BUSINESS_FALLBACK=['CA đơn vị','CA cá nhân','CA & BHXH','Hoá đơn điện tử','BHXH','Combo HKD','HKD cũ','vnEdu HSS','vnEdu DigiLib','Web Hosting','Thiết kế website','Tên miền','Pharmacy','NQ66'];
+const BUSINESS_FALLBACK=['CA đơn vị','CA cá nhân','CA & BHXH','CA & BHXH & HDDT','Hoá đơn điện tử','BHXH','Combo HKD','HKD cũ','vnEdu HSS','vnEdu DigiLib','Web Hosting','Thiết kế website','Tên miền','Pharmacy','NQ66'];
 const cache={};
 // Dùng JSONP (thẻ <script>) vì fetch bị chặn CORS khi mở file trực tiếp hoặc từ domain khác
 let jsonpSeq=0;
@@ -1234,18 +1249,33 @@ function downloadExportFile(blob,filename){
 async function exportContract({splitForSignature=false,outputFormat='docx'}={}){
  const business=businessKey(businessCombo.value);
  const isWebHosting=business==='webhosting';
- const isCA=['cadonvi','cacanhan','ca&bhxh'].includes(business);
+ const isCombined=business==='ca&bhxh&hddt';
+ const isCA=['cadonvi','cacanhan','ca&bhxh','ca&bhxh&hddt'].includes(business);
  const isHddt=business==='hoadondientu';
+ const hasHddt=isHddt||isCombined;
  const isNq66=business==='nq66';
- const isMaxInvoicePackage=/MAX/i.test(packageCombo.value);
  const packageName=packageCombo.value;
+ const hddtPackageName=isCombined?packageCombo2.value:packageName;
+ const isMaxInvoicePackage=/MAX/i.test(hddtPackageName);
  if(!isNq66&&(!packageName||!packageSourceSheet))throw new Error('Vui lòng chọn gói cước trước khi xuất hợp đồng.');
- const packagePrices=isNq66?{donGiaSauThue:0,donGiaTruocThue:0}:await loadPackagePrice(packageSourceSheet,packageName);
+ const packageSheets=getPackageSheets(business);
+ if(isCombined&&(!hddtPackageName||!packageSourceSheet2||!packageSheets.primary||!packageSheets.secondary)){
+  throw new Error('Vui lòng chọn cả hai gói cước, VNPT VAN và loại hóa đơn trước khi xuất hợp đồng.');
+ }
+ const [packagePrices,hddtPackagePrices]=isNq66
+  ?[{donGiaSauThue:0,donGiaTruocThue:0},null]
+  :isCombined
+   ?await Promise.all([
+    loadPackagePrice(packageSheets.primary,packageName),
+    loadPackagePrice(packageSheets.secondary,hddtPackageName)
+   ])
+   :[await loadPackagePrice(packageSourceSheet,packageName),null];
  syncContractDate(contractDateInput.value);
  let addonBeforeTax=0;
  let soTB=1;
  let tokenQuantity=0;
  let soLuongHD=1;
+ let hddtAddonBeforeTax=0;
  let tokenRows=[];
  let tokenTotalBeforeTax=0;
  let tokenVat=0;
@@ -1265,7 +1295,7 @@ async function exportContract({splitForSignature=false,outputFormat='docx'}={}){
   addonBeforeTax=tokenTotalBeforeTax;
   if(tokenQuantity>0){
    tokenRows=[{
-    stt:'2',
+    stt:isCombined?'3':'2',
     soTB:String(tokenQuantity),
     cuocDVBoSung:formatContractAmount(tokenUnitBeforeTax),
     tongCuocDVBoSung:formatContractAmount(tokenTotalBeforeTax),
@@ -1273,24 +1303,47 @@ async function exportContract({splitForSignature=false,outputFormat='docx'}={}){
     cuocDVBoSungSauThue:formatContractAmount(tokenTotalBeforeTax+tokenVat)
    }];
   }
- }else if(isHddt){
+ }
+ if(hasHddt){
   if(isMaxInvoicePackage){
    soLuongHD=Number(document.getElementById('packageQuantity').value||1);
    if(!Number.isSafeInteger(soLuongHD)||soLuongHD<1)throw new Error('Số lượng hóa đơn không hợp lệ.');
   }
-  if(document.getElementById('designFee').value==='Có')addonBeforeTax=500000;
+  if(document.getElementById('designFee').value==='Có'){
+   if(isCombined)hddtAddonBeforeTax=500000;
+   else addonBeforeTax=500000;
+  }
  }
  if(!Number.isSafeInteger(soTB)||soTB<1)throw new Error('Số lượng thuê bao không hợp lệ.');
- const thanhTienTruocThue=packagePrices.donGiaTruocThue*(isHddt?soLuongHD:soTB);
- const totalBeforeTax=thanhTienTruocThue+addonBeforeTax;
- const vat=(isCA?thanhTienTruocThue:totalBeforeTax)*.08;
- const grandTotal=totalBeforeTax+vat+(isCA?tokenVat:0);
- const cuocDVBoSung=isHddt
+ if(isCombined&&!document.getElementById('packageQuantityField').hidden){
+  soLuongHD=Number(document.getElementById('packageQuantity').value||(/MAX/i.test(hddtPackageName)?1:0));
+  if(!Number.isSafeInteger(soLuongHD)||soLuongHD<1)throw new Error('Số lượng hóa đơn không hợp lệ.');
+ }
+ const caSubtotalBeforeTax=packagePrices.donGiaTruocThue*soTB;
+ const hddtSubtotalBeforeTax=hasHddt&&hddtPackagePrices
+  ?hddtPackagePrices.donGiaTruocThue*soLuongHD
+  :0;
+ const thanhTienTruocThue=isCombined
+  ?caSubtotalBeforeTax+hddtSubtotalBeforeTax
+  :packagePrices.donGiaTruocThue*(isHddt?soLuongHD:soTB);
+ const totalBeforeTax=isCombined
+  ?caSubtotalBeforeTax+addonBeforeTax+hddtSubtotalBeforeTax+hddtAddonBeforeTax
+  :thanhTienTruocThue+addonBeforeTax;
+ const caVat=caSubtotalBeforeTax*.08;
+ const hddtVat=hasHddt?(hddtSubtotalBeforeTax+hddtAddonBeforeTax)*.08:0;
+ const vat=isCombined?caVat+hddtVat:(isCA?thanhTienTruocThue:totalBeforeTax)*.08;
+ const grandTotal=isCombined
+  ?caSubtotalBeforeTax+caVat+tokenTotalBeforeTax+tokenVat
+   +hddtSubtotalBeforeTax+hddtAddonBeforeTax+hddtVat
+  :totalBeforeTax+vat+(isCA?tokenVat:0);
+ const caAfterTax=caSubtotalBeforeTax+caVat;
+ const hddtAfterTax=hddtSubtotalBeforeTax+hddtVat;
+ const cuocDVBoSung=hasHddt&&!isCombined
   ?document.getElementById('designFee').value==='Có'?formatContractAmount(500000):'Miễn phí'
   :formatContractAmount(addonBeforeTax);
- const soHDBBNT=!isHddt?'':isMaxInvoicePackage
+ const soHDBBNT=!hasHddt?'':isMaxInvoicePackage
   ?String(soLuongHD)
-  :(packageName.match(/\d+/g)||[]).join('');
+  :((isCombined?hddtPackageName:packageName).match(/\d+/g)||[]).join('');
  const representativeName=document.getElementById('representative').value.trim();
  const honorific=document.getElementById('representativeHonorific').value.trim();
  const templateData={
@@ -1331,12 +1384,16 @@ async function exportContract({splitForSignature=false,outputFormat='docx'}={}){
   donGiaTruocThue:isNq66?'':formatContractAmount(packagePrices.donGiaTruocThue),
   cuocDVBoSung:isNq66?'':cuocDVBoSung,
   soTB:String(soTB),
-  soLuongHD:isHddt?String(soLuongHD):'',
+  soLuongHD:hasHddt?String(soLuongHD):'',
   soHDBBNT,
+  goiCuoc1:isCombined?packageName:'',
+  thanhTienSauThue1:isCombined?formatContractAmount(caAfterTax):'',
+  goiCuoc2:isCombined?hddtPackageName:'',
+  thanhTienSauThue2:isCombined?formatContractAmount(hddtAfterTax):'',
   thanhTienTruocThue:isNq66?'':formatContractAmount(thanhTienTruocThue),
   tongTienTruocThue:isNq66?'':formatContractAmount(totalBeforeTax),
   thueVAT:isNq66?'':formatContractAmount(vat),
-  thanhTienSauThue:isNq66?'':formatContractAmount(thanhTienTruocThue+vat),
+  thanhTienSauThue:isNq66?'':formatContractAmount(isCombined?caAfterTax+hddtAfterTax:thanhTienTruocThue+vat),
   tongGiaTriHopDong:isNq66?'':formatContractAmount(grandTotal),
   soTienBangChu:isNq66?'':DOC_SO_TIEN(grandTotal),
   token:tokenRows
@@ -1381,7 +1438,7 @@ async function exportContract({splitForSignature=false,outputFormat='docx'}={}){
   downloadExportFile(await response.blob(),filename);
   return;
  }
- const templateType=isWebHosting?'web-hosting':isHddt?'hoadon-dien-tu':isNq66?'nq66':business==='cacanhan'?'ca-ca-nhan':business==='ca&bhxh'?'ca-bhxh':business==='bhxh'?'bhxh':business==='combohkd'?'combo-hkd':business==='hkdcu'?'hkd-cu':business==='pharmacy'?'pharmacy':'ca-don-vi';
+ const templateType=isCombined?'ca-bhxh-hddt':isWebHosting?'web-hosting':isHddt?'hoadon-dien-tu':isNq66?'nq66':business==='cacanhan'?'ca-ca-nhan':business==='ca&bhxh'?'ca-bhxh':business==='bhxh'?'bhxh':business==='combohkd'?'combo-hkd':business==='hkdcu'?'hkd-cu':business==='pharmacy'?'pharmacy':'ca-don-vi';
  const templateCount=['ca-ca-nhan','pharmacy','hoadon-dien-tu','nq66','bhxh'].includes(templateType)?2:1;
  const files=await Promise.all(Array.from({length:templateCount},async(_,templateIndex)=>{
   const prefix=templateType==='nq66'
@@ -1484,6 +1541,7 @@ function createCombo(root,{placeholder,onSelect}){
 
 let pkgToken=0;
 let packageSourceSheet='';
+let packageSourceSheet2='';
 const contractTotal=document.getElementById('contractTotal');
 let contractTotalRequest=0;
 let contractTotalPriceKey='';
@@ -1491,26 +1549,35 @@ let contractTotalPrices=null;
 let contractTotalPricePromise=null;
 async function updateContractTotal(){
  const request=++contractTotalRequest;
+ const type=businessKey(businessCombo.value);
+ const isCombined=type==='ca&bhxh&hddt';
  const packageName=packageCombo.value;
- if(!packageName||!packageSourceSheet){
+ const invoicePackageName=isCombined?packageCombo2.value:packageName;
+ if(!packageName||!packageSourceSheet||(isCombined&&(!invoicePackageName||!packageSourceSheet2))){
   contractTotal.textContent='—';
   contractTotalPriceKey='';
   contractTotalPrices=null;
   contractTotalPricePromise=null;
   return;
  }
- const priceKey=packageSourceSheet+'\u0000'+packageName;
+ const priceKey=[packageSourceSheet,packageName,isCombined?packageSourceSheet2:'',isCombined?invoicePackageName:''].join('\u0000');
  if(contractTotalPriceKey!==priceKey){
   contractTotalPriceKey=priceKey;
   contractTotalPrices=null;
-  contractTotalPricePromise=loadPackagePrice(packageSourceSheet,packageName);
+  contractTotalPricePromise=isCombined
+   ?Promise.all([
+    loadPackagePrice(packageSourceSheet,packageName),
+    loadPackagePrice(packageSourceSheet2,invoicePackageName)
+   ])
+   :loadPackagePrice(packageSourceSheet,packageName);
  }
  contractTotal.textContent='Đang tính…';
  try{
-  const prices=contractTotalPrices||await contractTotalPricePromise;
+  const loadedPrices=contractTotalPrices||await contractTotalPricePromise;
   if(request!==contractTotalRequest)return;
-  contractTotalPrices=prices;
-  const type=businessKey(businessCombo.value);
+  contractTotalPrices=loadedPrices;
+  const prices=isCombined?loadedPrices[0]:loadedPrices;
+  const invoicePrices=isCombined?loadedPrices[1]:null;
   let total;
   if(type==='webhosting'){
    const designPrice=Number(websiteDesign.value||0);
@@ -1540,6 +1607,18 @@ async function updateContractTotal(){
     total+=tokenQuantity*tokenPrice;
    }
    if(type==='hoadondientu'&&document.getElementById('designFee').value==='Có')total+=540000;
+   if(type==='ca&bhxh&hddt'){
+    const quantityField=document.getElementById('packageQuantityField');
+    const invoiceQuantity=quantityField.hidden
+     ?1
+     :Number(document.getElementById('packageQuantity').value||(/MAX/i.test(invoicePackageName)?1:0));
+    if(!Number.isSafeInteger(invoiceQuantity)||invoiceQuantity<1){
+     contractTotal.textContent='Nhập số lượng hợp lệ';
+     return;
+    }
+    total+=invoicePrices.donGiaSauThue*invoiceQuantity;
+    if(document.getElementById('designFee').value==='Có')total+=540000;
+   }
   }
   contractTotal.textContent=formatDisplayAmount(total);
  }catch(error){
@@ -1560,21 +1639,26 @@ function setConditionalField(id,visible){
 }
 function syncServiceOptions(value){
  const type=businessKey(value);
+ const isCombined=type==='ca&bhxh&hddt';
+ document.getElementById('packageLabel').textContent=isCombined?'Gói cước CA & BHXH':'Gói cước';
+ setConditionalField('package2Field',isCombined);
  setConditionalField('installTypeField',type!=='nq66');
  setConditionalField('businessEntityField',type==='nq66');
- setConditionalField('tokenOptions',['cadonvi','cacanhan','ca&bhxh'].includes(type));
+ setConditionalField('tokenOptions',['cadonvi','cacanhan','ca&bhxh','ca&bhxh&hddt'].includes(type));
  setConditionalField('subscriberField',['cadonvi','cacanhan'].includes(type));
- setConditionalField('invoiceTypeField',type==='hoadondientu');
+ setConditionalField('invoiceTypeField',['hoadondientu','ca&bhxh&hddt'].includes(type));
  setConditionalField('designFeeField',type==='hoadondientu');
  setConditionalField('websiteDomainField',type==='webhosting');
  setConditionalField('websiteDesignField',type==='webhosting');
- setConditionalField('vanField',['ca&bhxh','bhxh'].includes(type));
+ setConditionalField('vanField',['ca&bhxh','ca&bhxh&hddt','bhxh'].includes(type));
  setConditionalField('bhxhCodeField',type==='bhxh');
 }
 function syncPackageQuantity(packageName){
  const type=businessKey(businessCombo.value);
- const supportsQuantity=['hoadondientu','bienlaidientu'].includes(type);
- const needsQuantity=supportsQuantity&&!!packageName&&(/MAX/i.test(packageName)||businessKey(packageSourceSheet)==='petromtt');
+ const supportsQuantity=['hoadondientu','bienlaidientu','ca&bhxh&hddt'].includes(type);
+ const invoiceSheet=type==='ca&bhxh&hddt'?getPackageSheets(type).secondary:packageSourceSheet;
+ const selectedPackage=type==='ca&bhxh&hddt'?packageCombo2.value:packageName;
+ const needsQuantity=supportsQuantity&&!!selectedPackage&&(/MAX/i.test(selectedPackage)||businessKey(invoiceSheet)==='petromtt');
  setConditionalField('packageQuantityField',needsQuantity);
 }
 async function onBusinessSelect(value){
@@ -1590,19 +1674,45 @@ async function onBusinessSelect(value){
 }
 async function refreshPackageList(value){
  if(contractAutoGenerated){contractInput.value='';contractAutoGenerated=false;updateFieldStates()}
- const type=businessKey(value),rule=CONDITIONAL_PACKAGE_SHEETS[type];
- const sheet=rule?rule.sheets[document.getElementById(rule.control).value]:PACKAGE_SHEETS[type];
+ const type=businessKey(value),sheets=getPackageSheets(type);
+ const sheet=sheets.primary;
  console.info('[BUSINESS] Xác định sheet gói cước',{selected:value,normalized:type,sheet:sheet||null});
  const token=++pkgToken;
  packageSourceSheet=sheet||'';
+ packageSourceSheet2=type==='ca&bhxh&hddt'?sheets.secondary||'':'';
+ packageCombo2.setState(type==='ca&bhxh&hddt'?'Đang tải gói cước...':'Chọn loại hình trước',true);
  syncPackageQuantity('');
- if(!sheet){packageCombo.setState(rule?rule.prompt:'Chưa có sheet cho loại hình này',true);updateContractTotal();return}
+ if(!sheet){
+  packageCombo.setState(type==='ca&bhxh&hddt'?'Chọn VNPT VAN trước':(CONDITIONAL_PACKAGE_SHEETS[type]?.prompt||'Chưa có sheet cho loại hình này'),true);
+  packageCombo2.setState('Chọn loại hóa đơn trước',true);
+  updateContractTotal();
+  return;
+ }
+ if(type==='ca&bhxh&hddt'&&!packageSourceSheet2){
+  packageCombo.setState('Đang tải gói cước...',true);
+  packageCombo2.setState('Chọn loại hóa đơn trước',true);
+  updateContractTotal();
+  return;
+ }
  packageCombo.setState('Đang tải gói cước...',true);
+ if(type==='ca&bhxh&hddt')packageCombo2.setState('Đang tải gói cước...',true);
  updateContractTotal();
  try{
-  const items=await loadColA(sheet);if(token!==pkgToken)return;
+  const [items,items2]=type==='ca&bhxh&hddt'
+   ?await Promise.all([loadColA(sheet),loadColA(packageSourceSheet2)])
+   :[await loadColA(sheet),null];
+  if(token!==pkgToken)return;
   if(items.length)packageCombo.setItems(items);else packageCombo.setState('Sheet '+sheet+' đang trống',true);
- }catch(e){if(token!==pkgToken)return;packageCombo.setState('Không tải được sheet '+sheet+' — chọn lại loại hình để thử lại',true);console.warn(sheet+':',e)}
+  if(type==='ca&bhxh&hddt'){
+   if(items2.length)packageCombo2.setItems(items2);
+   else packageCombo2.setState('Sheet '+packageSourceSheet2+' đang trống',true);
+  }
+ }catch(e){
+  if(token!==pkgToken)return;
+  packageCombo.setState('Không tải được sheet '+sheet+' — chọn lại loại hình để thử lại',true);
+  if(type==='ca&bhxh&hddt')packageCombo2.setState('Không tải được sheet '+packageSourceSheet2+' — chọn lại loại hình để thử lại',true);
+  console.warn(sheet+':',e);
+ }
 }
 const businessCombo=createCombo(document.getElementById('businessCombo'),{placeholder:'Chọn hoặc tìm loại hình...',onSelect:onBusinessSelect});
 const businessEntityType=document.getElementById('businessEntityType');
@@ -1618,6 +1728,10 @@ const packageCombo=createCombo(document.getElementById('packageCombo'),{placehol
  updateContractNumber();
  updateContractTotal();
 }});
+const packageCombo2=createCombo(document.getElementById('packageCombo2'),{placeholder:'Chọn hoặc tìm gói cước...',onSelect:packageName=>{
+ syncPackageQuantity(packageName);
+ updateContractTotal();
+}});
 ['tokenQuantity','tokenPrice','websiteDesign','designFee','subscriberQuantity','packageQuantity'].forEach(id=>{
  const control=document.getElementById(id);
  control.addEventListener('input',updateContractTotal);
@@ -1629,6 +1743,7 @@ const packageCombo=createCombo(document.getElementById('packageCombo'),{placehol
 syncRequiredIndicators();
 businessCombo.setState('Đang tải loại hình...',true);
 packageCombo.setState('Chọn loại hình trước',true);
+packageCombo2.setState('Chọn loại hình trước',true);
 (async()=>{
  try{
   const items=await loadColA('LoaiHinh');

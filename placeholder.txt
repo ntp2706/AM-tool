@@ -57,6 +57,12 @@ Số lượng hóa đơn (mặc định 1; gói MAX lấy theo thẻ Số lượ
 Số hóa đơn BBNT (gói MAX dùng ${soLuongHD}; gói khác bóc số từ tên gói cước) -> ${soHDBBNT}
 Phí thiết kế mẫu: Có -> 500000 định dạng #,##0; Không -> "Miễn phí" -> ${cuocDVBoSung}
 
+//-------------Loại hình CA & BHXH & HDDT-------------//
+Gói cước theo sheet CA & BHXH -> ${goiCuoc1}
+Thành tiền sau thuế theo CA & BHXH -> ${thanhTienSauThue1}
+Gói cước theo sheet Hóa đơn điện tử -> ${goiCuoc2}
+Thành tiền sau thuế theo Hóa đơn điện tử -> ${thanhTienSauThue2}
+
 //-------------Loại hình NQ66-------------//
 Chọn Công ty TNHH / Doanh nghiệp tư nhân / Tự nhập -> ${loaiHinhDN}
 Phần tên xã hoặc phường bóc từ Địa chỉ, không bao gồm tiền tố "xã"/"phường" -> ${xaPhuong}
