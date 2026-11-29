@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đối chiếu chứng từ</title>
+<style>
+:root{--green:#4CAF50;--green-dark:#388e3c;--green-soft:#eaf6eb;--ink:#203027;--muted:#718078;--line:#dce8df;--bg:#f4f8f5;--white:#fff;--err:#b4232c;--shadow:0 8px 28px rgba(36,83,48,.08);--dropdown-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23688071' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;min-height:100vh}
+.topbar{flex:none;height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:16px}
+.brand-tabs{display:flex;align-items:center;gap:4px;margin-left:10px}
+.brand-tab{padding:7px 10px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:650;text-decoration:none}
+.brand-tab:hover{background:var(--green-soft);color:var(--green-dark)}
+.brand-tab[aria-current=page]{background:var(--green-soft);color:var(--green-dark)}
+.logo{width:30px;height:30px;border-radius:10px;background:var(--green);display:grid;place-items:center;color:white;font-size:16px}
+.top-note{color:var(--muted);font-size:12px}
+main{flex:1;min-height:0;width:100%;max-width:1500px;margin:0 auto;padding:14px 24px 16px;display:flex;flex-direction:column}
+.panel{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.panel-head{flex:none;padding:11px 20px;border-bottom:1px solid #edf2ee;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-title{font-size:14px;font-weight:750;display:flex;align-items:center;gap:10px}
+.panel-hint{font-size:12px;color:var(--muted)}
+.step{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:8px;background:var(--green-soft);color:var(--green-dark);font-size:11px;font-weight:800}
+.form-grid{flex:1;min-height:0;display:grid;grid-template-columns:290px 290px minmax(0,1fr);gap:18px;padding:14px 20px}
+.column{min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px}
+.field{min-width:0}
+label{display:block;font-size:11.5px;font-weight:700;color:#405148;margin:0 0 4px;height:16px;line-height:16px}
+input,select{width:100%;height:36px;border:1px solid #d8e4db;border-radius:10px;background:#fff;padding:0 12px;color:var(--ink);font:inherit;font-size:13px;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+input:hover,select:hover{border-color:#9dcea2}
+input:focus,select:focus,input:focus-visible,select:focus-visible{border-color:var(--green);box-shadow:0 0 0 3px rgba(76,175,80,.13)}
+select{appearance:none;background-image:var(--dropdown-chevron);background-position:right 12px center;background-size:12px 8px;background-repeat:no-repeat}
+input[type=range]{height:auto;padding:0;border:0;box-shadow:none;accent-color:var(--green)}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row output{width:42px;text-align:right;font-size:12px;color:var(--muted)}
+#prefixList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px 4px 2px 2px}
+.pf label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{height:38px;border-radius:10px;padding:0 12px;border:1px solid var(--green);font:700 12px inherit;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;background:#fff;color:var(--green-dark)}
+.btn:hover{background:var(--green-soft)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(76,175,80,.2)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 10px rgba(76,175,80,.18);width:100%}
+.btn-primary:hover{background:var(--green-dark);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-wide{grid-column:1/-1;width:100%}
+.path{font-size:12px;color:var(--muted);word-break:break-all;margin-top:6px}
+.warn{font-size:12px;color:var(--err);margin-top:6px}
+#bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:2px 0}
+#bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+#log{flex:1;min-height:60px;overflow:auto;font-size:12px;margin:0;padding:0;list-style:none;border:1px solid #edf2ee;border-radius:10px;padding:4px 10px;background:#f8fbf8}
+#log li{padding:3px 0;border-bottom:1px solid #edf2ee}#log li:last-child{border-bottom:0}
+#log .ok{color:var(--green-dark)}#log .er{color:var(--err)}
+.stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#page{position:relative;flex:none;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.25);touch-action:none;overflow:hidden;
+ background-image:linear-gradient(#e9edf1 1px,transparent 1px),linear-gradient(90deg,#e9edf1 1px,transparent 1px);background-size:10% 10%}
+#bg{position:absolute;inset:0;width:100%;height:100%;display:none}
+#wm{position:absolute;cursor:grab;user-select:none;outline:1px dashed var(--green);touch-action:none}
+#wm:active{cursor:grabbing}
+#wm img{-webkit-user-drag:none;pointer-events:none}
+#wm>img.seal{position:absolute;inset:0;width:100%;height:100%}
+#wm>img.part{position:absolute;height:auto}
+.hint{flex:none;color:var(--muted);font-size:12px;text-align:center}
+#opacity,#opacityV,#flat{display:none}
+label[for="opacity"],label[for="flat"],.opacity-field,.flat-field{display:none}
+@media(max-width:1100px){body{display:block;height:auto}main{display:block}.panel{display:block}.form-grid{grid-template-columns:1fr}.column{min-height:0}#prefixList{flex:none;max-height:240px}#log{flex:none;max-height:160px}.stage{height:70vh;min-height:360px}}
+@media(max-width:650px){.topbar{padding:0 17px}.top-note{display:none}main{padding:14px 14px 25px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">✓</div><nav class="brand-tabs" aria-label="Điều hướng chính"><a class="brand-tab" href="/">Hợp đồng+</a><a class="brand-tab" href="/watermark.html" aria-current="page">Chứng từ+</a></nav></div>
+  <div class="top-note">Hệ thống chuẩn bị chứng từ PDF</div>
+</header>
+<main>
+ <section class="panel">
+  <div class="panel-head">
+   <div class="panel-title"><span class="step">✓</span>PDF Watermark Tool</div>
+   <div class="panel-hint">Chạy hoàn toàn trên máy bạn, file không bị tải lên đâu cả</div>
+  </div>
+  <div class="form-grid">
+
+   <div class="column">
+    <div class="field">
+     <label><span class="step" style="display:inline-grid;width:18px;height:18px;border-radius:6px;font-size:10px;margin-right:6px;vertical-align:middle">1</span>File PDF đầu vào</label>
+     <div class="btns">
+      <button class="btn" id="btnFiles">Chọn file PDF…</button>
+      <button class="btn" id="btnDir">Chọn thư mục…</button>
+     </div>
+     <input type="file" id="pdfFiles" accept="application/pdf,.pdf" multiple hidden>
+     <input type="file" id="dirFallback" webkitdirectory multiple hidden>
+     <div class="path" id="dirInfo">Chưa chọn file hoặc thư mục</div>
+    </div>
+
+    <div class="field">
+     <label for="date"><span class="step" style="display:inline-grid;width:18px;height:18px;border-radius:6px;font-size:10px;margin-right:6px;vertical-align:middle">2</span>Ngày tháng năm</label>
+     <input id="date" type="date">
+     <div class="warn" id="miss"></div>
+     <div hidden>
+      <input id="dayCell" type="text" value="B3">
+      <input id="monCell" type="text" value="B6">
+      <input id="yrCell" type="text" value="B9">
+     </div>
+    </div>
+
+    <div class="field" style="flex:1;min-height:0;display:flex;flex-direction:column">
+     <div id="prefixList"></div>
+    </div>
+   </div>
+
+   <div class="column">
+    <div class="field opacity-field"><label for="opacity">Độ mờ</label>
+     <div class="range-row"><input id="opacity" type="range" min="5" max="100" value="100"><output id="opacityV">100%</output></div></div>
+    <div class="field">
+     <label for="scale"><span class="step" style="display:inline-grid;width:18px;height:18px;border-radius:6px;font-size:10px;margin-right:6px;vertical-align:middle">3</span>Kích thước seal</label>
+     <div class="range-row"><input id="scale" type="range" min="5" max="100" value="40"><output id="scaleV">40%</output></div></div>
+    <div class="field"><label for="paper">Khổ xem trước</label>
+     <select id="paper"><option value="auto" selected>Theo file PDF đầu tiên</option><option value="595.28,841.89">A4 dọc</option><option value="841.89,595.28">A4 ngang</option><option value="841.89,1190.55">A3 dọc</option><option value="612,792">Letter dọc</option></select></div>
+    <div class="field"><label for="pageColor">Màu trang gốc</label>
+     <select id="pageColor"><option value="color" selected>Màu gốc</option><option value="gray">Grayscale</option></select></div>
+    <div class="field flat-field"><label for="flat">Làm phẳng</label>
+     <select id="flat"><option value="form">Form &amp; chú thích</option><option value="raster" selected>Chuyển trang thành ảnh</option></select></div>
+
+    <button class="btn btn-primary" id="btnRun" disabled>Bắt đầu xử lý</button>
+    <div id="bar"><i></i></div>
+    <div class="path" id="status" style="margin-top:0"></div>
+    <ul id="log"></ul>
+    <div class="warn" id="warn" style="margin-top:0"></div>
+   </div>
+
+   <div class="column">
+    <div class="panel-title" style="font-size:13px">Vị trí watermark <span class="panel-hint" style="font-weight:400">kéo để di chuyển</span></div>
+    <div class="stage" id="stage"><div id="page"><canvas id="bg"></canvas><div id="wm" hidden></div></div></div>
+    <div class="hint" id="posInfo">Đang nạp watermark mặc định…</div>
+   </div>
+
+  </div>
+ </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const S={dir:null,handles:null,files:[],cx:.5,cy:.5,prev:null,sealW:0,sealH:0,tok:0};
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+const LIBS={
+ pdflib:['lib/pdf-lib.min.js',CDN+'pdf-lib/1.17.1/pdf-lib.min.js'],
+ jszip:['lib/jszip.min.js',CDN+'jszip/3.10.1/jszip.min.js'],
+ pdfjs:['lib/pdf.min.js',CDN+'pdf.js/3.11.174/pdf.min.js'],
+ worker:['lib/pdf.worker.min.js',CDN+'pdf.js/3.11.174/pdf.worker.min.js']};
+const loaded={};
+function loadLib(k){
+ if(loaded[k])return loaded[k];
+ const tryUrl=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no();document.head.appendChild(s)});
+ return loaded[k]=tryUrl(LIBS[k][0]).catch(()=>tryUrl(LIBS[k][1]));
+}
+const hasFS=window.isSecureContext&&'showDirectoryPicker' in window;
+const COLS=12,ROWS=8;
+
+/* ---------- Ngày mặc định = hôm nay ---------- */
+(()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');$('date').value=`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`})();
+
+/* ---------- Ảnh watermark (seal + ngày tháng năm) ---------- */
+const A={cache:{}};
+function dims(url){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok({w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>no(new Error('Ảnh lỗi'));im.src=url})}
+function getAsset(path){
+ if(A.cache[path])return A.cache[path];
+ return A.cache[path]=(async()=>{
+  const urlPath=path.split('/').map(encodeURIComponent).join('/');
+  const response=await fetch('/watermark/'+urlPath);
+  if(!response.ok)throw new Error('Thiếu file '+path);
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'})),d=await dims(url);
+  return {bytes,url,w:d.w,h:d.h};
+ })().catch(e=>{delete A.cache[path];throw e});
+}
+async function loadDefaultWatermarks(){
+ $('status').textContent='Đang nạp watermark mặc định…';
+ try{
+  const s=await getAsset('seal.png');S.sealW=s.w;S.sealH=s.h;
+  const wm=$('wm');wm.hidden=false;
+  await overlay();layout();upd();
+  $('status').textContent=`Đã nạp watermark mặc định từ thư mục watermark/ (${s.w}×${s.h}px).`;
+ }catch(e){S.sealW=0;$('wm').hidden=true;$('status').textContent='Không nạp được watermark mặc định: '+e.message;upd()}
+}
+
+/* ---------- Ngày tháng năm -> danh sách ảnh nhỏ ---------- */
+const cellOf=id=>{const m=/^([A-Ha-h])\s*(\d{1,2})$/.exec($(id).value.trim());
+ if(!m)return null;const c=+m[2];if(c<1||c>COLS)return null;return {r:m[1].toUpperCase().charCodeAt(0)-64,c}};
+async function resolveParts(){
+ const v=$('date').value;if(!v)return {parts:[],missing:[]};
+ const [y,m,d]=v.split('-').map(Number);
+ const groups=[
+  {id:'dayCell',files:String(d).split('').map(c=>`days/${c}.png`)},
+  {id:'monCell',files:[`months/${String(m).padStart(2,'0')}.png`]},
+  {id:'yrCell',files:[`years/${String(y%100).padStart(2,'0')}.png`]}];
+ const parts=[],missing=[];
+ for(const g of groups){const cl=cellOf(g.id);
+  if(!cl){missing.push('ô '+($(g.id).value||'trống')+' không hợp lệ (dạng B3)');continue}
+  g.c=cl.c;g.r=cl.r;let off=0;
+  for(const f of g.files){try{const a=await getAsset(f);parts.push({a,col:g.c,row:g.r,off});off+=a.w}catch{missing.push(f)}}}
+ return {parts,missing};
+}
+
+/* ---------- Preview ---------- */
+async function overlay(){
+ const wm=$('wm'),tok=++S.tok;
+ if(!S.sealW)return;
+ const seal=await getAsset('seal.png'),{parts,missing}=await resolveParts();
+ if(tok!==S.tok)return;
+ wm.innerHTML='';
+ const si=document.createElement('img');si.className='seal';si.src=seal.url;si.alt='seal';wm.appendChild(si);
+ for(const p of parts){
+  const im=document.createElement('img');im.className='part';im.src=p.a.url;im.alt='';
+  im.style.left=(((p.col-1)/COLS*S.sealW+p.off)/S.sealW*100)+'%';
+  im.style.bottom=((ROWS-p.row)/ROWS*100)+'%';
+  im.style.width=(p.a.w/S.sealW*100)+'%';
+  wm.appendChild(im);
+ }
+ $('miss').textContent=missing.length?'Lỗi: '+missing.join(', '):'';
+ layout();
+}
+function layout(){
+ let w,h;const sel=$('paper').value;
+ if(sel==='auto'&&S.prev){w=S.prev.w;h=S.prev.h}else [w,h]=(sel==='auto'?'595.28,841.89':sel).split(',').map(Number);
+ const st=$('stage'),aw=st.clientWidth-16,ah=st.clientHeight-16;
+ const pw=Math.max(60,Math.min(aw,ah*w/h)),ph=pw*h/w;
+ const pg=$('page');pg.style.width=pw+'px';pg.style.height=ph+'px';
+ $('bg').style.display=(sel==='auto'&&S.prev)?'block':'none';
+ if(S.sealW){const sc=$('scale').value/100,ww=pw*sc,wh=ww*S.sealH/S.sealW,wm=$('wm');
+  wm.style.width=ww+'px';wm.style.height=wh+'px';
+  wm.style.left=(S.cx*pw-ww/2)+'px';wm.style.top=(S.cy*ph-wh/2)+'px';wm.style.opacity=$('opacity').value/100;
+  $('posInfo').textContent=`Tâm: ${Math.round(S.cx*100)}% ngang, ${Math.round(S.cy*100)}% dọc • Rộng: ${Math.round(sc*100)}% khổ trang • Độ mờ: ${$('opacity').value}%`;}
+}
+['opacity','scale'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'V').textContent=$(id).value+'%';layout()}));
+$('paper').addEventListener('change',layout);addEventListener('resize',layout);
+if('ResizeObserver' in window)new ResizeObserver(layout).observe($('stage'));
+['date','dayCell','monCell','yrCell'].forEach(id=>$(id).addEventListener('input',overlay));
+let drag=null;
+$('wm').addEventListener('pointerdown',e=>{const r=$('wm').getBoundingClientRect();drag={dx:e.clientX-(r.left+r.width/2),dy:e.clientY-(r.top+r.height/2)};$('wm').setPointerCapture(e.pointerId);e.preventDefault()});
+$('wm').addEventListener('pointermove',e=>{if(!drag)return;const r=$('page').getBoundingClientRect();
+ S.cx=Math.min(1,Math.max(0,(e.clientX-drag.dx-r.left)/r.width));S.cy=Math.min(1,Math.max(0,(e.clientY-drag.dy-r.top)/r.height));layout()});
+$('wm').addEventListener('pointerup',()=>drag=null);
+
+async function previewFirst(){
+ S.prev=null;layout();
+ if(!S.files.length)return;
+ try{
+  await loadLib('pdfjs');await loadLib('worker');
+  const buf=await (await S.files[0].get()).arrayBuffer();
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,p=await doc.getPage(1),v1=p.getViewport({scale:1});
+  const v=p.getViewport({scale:Math.min(2,900/v1.width)}),c=$('bg');c.width=v.width;c.height=v.height;
+  const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);
+  await p.render({canvasContext:cx,viewport:v}).promise;
+  S.prev={w:v1.width,h:v1.height};layout();
+ }catch(e){S.prev=null;layout()}
+}
+
+$('pageColor').addEventListener('change',()=>{
+ if($('pageColor').value==='gray'){$('flat').value='raster';$('flat').disabled=true}else $('flat').disabled=false;
+});
+
+/* ---------- Chọn file / thư mục PDF ---------- */
+const byName=(a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true});
+$('btnFiles').onclick=async()=>{
+ if(!hasFS||!('showOpenFilePicker' in window))return $('pdfFiles').click();
+ let hs;try{hs=await showOpenFilePicker({multiple:true,id:'srcpdf',types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]})}catch{return}
+ S.dir=null;S.handles=hs;S.mode='files';S.files=hs.map(h=>({name:h.name,get:()=>h.getFile()})).sort(byName);
+ $('dirInfo').textContent=`${S.files.length} file PDF đã chọn. Khi xử lý, xác nhận thư mục chứa file để lưu kết quả cùng chỗ.`;renderPrefixes();upd();previewFirst();
+};
+$('pdfFiles').onchange=e=>{
+ S.dir=null;S.handles=null;S.mode='files';S.files=[...e.target.files].filter(f=>/\.pdf$/i.test(f.name)).map(f=>({name:f.name,get:async()=>f})).sort(byName);
+ $('dirInfo').textContent=`${S.files.length} file PDF đã chọn. ${hasFS?'Khi xử lý, chọn thư mục chứa file để lưu kết quả cùng chỗ.':`Kết quả sẽ tải về ${S.files.length===1?'trực tiếp':'dạng .zip'} vì trình duyệt không hỗ trợ ghi trực tiếp vào thư mục.`}`;renderPrefixes();upd();previewFirst();
+ e.target.value='';
+};
+$('btnDir').onclick=async()=>{
+ if(hasFS){
+  try{S.dir=await showDirectoryPicker({mode:'readwrite'})}catch{return}
+  S.handles=null;S.mode='dir';
+  S.files=[];for await(const [n,h] of S.dir.entries())if(h.kind==='file'&&/\.pdf$/i.test(n))S.files.push({name:n,get:()=>h.getFile()});
+  S.files.sort(byName);
+  $('dirInfo').textContent=`${S.dir.name} — ${S.files.length} file PDF. Kết quả lưu trực tiếp trong cùng thư mục.`;renderPrefixes();upd();previewFirst();
+ }else $('dirFallback').click();
+};
+$('dirFallback').onchange=e=>{
+ S.dir=null;S.handles=null;S.mode='dir';S.files=[...e.target.files].filter(f=>/\.pdf$/i.test(f.name)&&f.webkitRelativePath.split('/').length===2).map(f=>({name:f.name,get:async()=>f})).sort(byName);
+ $('dirInfo').textContent=`${S.files.length} file PDF. Trình duyệt này không ghi trực tiếp vào thư mục, kết quả sẽ tải về ${S.files.length===1?'trực tiếp':'dạng .zip'}.`;renderPrefixes();upd();previewFirst();
+};
+function renderPrefixes(){
+ const box=$('prefixList');box.innerHTML='';
+ const PFX={cccd:'3.',gpkd:'4.',qdtl:'4.',qdbn:'4.',guq:'6.'};
+ const autoPrefix=n=>{n=(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+  for(const k in PFX)if(n.includes(k))return PFX[k];return '3.'};
+ const mk=(text,i,fname)=>{const d=document.createElement('div');d.className='pf';
+  const l=document.createElement('label'),inp=document.createElement('input');
+  inp.type='text';inp.value=autoPrefix(fname);inp.id='pf'+(i==null?'':i);if(i!=null)inp.dataset.i=i;
+  l.htmlFor=inp.id;l.textContent=text;l.title=text;d.append(l,inp);box.appendChild(d)};
+ if(S.mode==='files')S.files.forEach((f,i)=>mk('Tiền tố tên file: '+f.name,i,f.name));
+ else mk('Tiền tố tên file',null);
+}
+const prefixOf=i=>{const el=S.mode==='files'?document.querySelector(`#prefixList input[data-i="${i}"]`):document.querySelector('#prefixList input');return el?el.value:''};
+function upd(){$('btnRun').disabled=!(S.files.length&&S.sealW)}
+if(!hasFS)$('warn').textContent='Ghi trực tiếp vào thư mục cần Chrome/Edge trên HTTPS hoặc localhost. Trình duyệt hiện tại sẽ tải kết quả về máy.';
+
+/* ---------- Xử lý ---------- */
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const log=(t,c)=>{const li=document.createElement('li');li.textContent=t;if(c)li.className=c;$('log').appendChild(li);li.scrollIntoView()};
+
+async function rasterize(buf,gray){
+ await loadLib('pdfjs');await loadLib('worker');
+ const {PDFDocument}=PDFLib,src=await pdfjsLib.getDocument({data:buf.slice(0)}).promise,out=await PDFDocument.create(),Q=2; // 2x = 144 DPI
+ for(let i=1;i<=src.numPages;i++){
+  const p=await src.getPage(i),v1=p.getViewport({scale:1}),v=p.getViewport({scale:Q});
+  const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+  const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);
+  await p.render({canvasContext:cx,viewport:v,annotationMode:pdfjsLib.AnnotationMode.ENABLE_FORMS}).promise;
+  if(gray){const d=cx.getImageData(0,0,c.width,c.height),a=d.data;
+   for(let k=0;k<a.length;k+=4)a[k]=a[k+1]=a[k+2]=Math.round(.299*a[k]+.587*a[k+1]+.114*a[k+2]);
+   cx.putImageData(d,0,0)}
+  const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',.9)),im=await out.embedJpg(new Uint8Array(await jb.arrayBuffer()));
+  out.addPage([v1.width,v1.height]).drawImage(im,{x:0,y:0,width:v1.width,height:v1.height});
+ }
+ return out;
+}
+
+async function processPdf(buf,seal,parts){
+ const {PDFDocument}=PDFLib;let doc;
+ const gray=$('pageColor').value==='gray';
+ if($('flat').value==='raster'||gray)doc=await rasterize(buf,gray);
+ else{doc=await PDFDocument.load(buf,{ignoreEncryption:true});
+  try{doc.getForm().flatten()}catch(e){}
+  doc.getPages().forEach(p=>{try{p.node.delete(PDFLib.PDFName.of('Annots'))}catch(e){}});}
+ const sealImg=await doc.embedPng(seal.bytes),sc=$('scale').value/100,op=$('opacity').value/100;
+ const embs=[];for(const p of parts)embs.push(await doc.embedPng(p.a.bytes));
+ for(const pg of doc.getPages()){
+  const {width:W,height:H}=pg.getSize(),w=W*sc,h=w*seal.h/seal.w;
+  const x0=S.cx*W-w/2,y0=H-(S.cy*H+h/2),k=w/seal.w;
+  pg.drawImage(sealImg,{x:x0,y:y0,width:w,height:h,opacity:op});
+  // Lớp ngày tháng năm đè lên seal: sát cạnh trái và cạnh dưới của ô trong lưới 12×8
+  parts.forEach((p,i)=>{
+   pg.drawImage(embs[i],{
+    x:x0+(p.col-1)*w/COLS+p.off*k,
+    y:y0+(ROWS-p.row)*h/ROWS,
+    width:p.a.w*k,height:p.a.h*k,opacity:op});
+  });
+ }
+ return doc.save();
+}
+
+$('btnRun').onclick=async()=>{
+ $('btnRun').disabled=true;$('log').innerHTML='';$('bar').firstChild.style.width='0';
+ let srcDir=null;
+ if(S.handles){
+  if(S.files.some((f,i)=>prefixOf(i).trim()==='')){$('status').textContent='Cần nhập tiền tố tên file, nếu không kết quả sẽ ghi đè file nguồn.';$('btnRun').disabled=false;return}
+  try{srcDir=await showDirectoryPicker({id:'srcdir',mode:'readwrite',startIn:S.handles[0]})}catch{$('status').textContent='Đã huỷ chọn thư mục lưu.';$('btnRun').disabled=false;return}
+  for(const h of S.handles){const r=await srcDir.resolve(h);if(!r||r.length!==1){$('status').textContent=`Thư mục đã chọn không chứa file “${h.name}”. Hãy chọn đúng thư mục chứa file nguồn.`;$('btnRun').disabled=false;return}}
+ }else if(S.mode==='files'&&hasFS){
+  try{srcDir=await showDirectoryPicker({id:'srcdir',mode:'readwrite'})}catch{$('status').textContent='Đã huỷ chọn thư mục nguồn để lưu kết quả.';$('btnRun').disabled=false;return}
+  try{
+   for(const selected of S.files){
+    let handle;
+    try{handle=await srcDir.getFileHandle(selected.name)}catch(error){
+     if(error.name==='NotFoundError'){$('status').textContent=`Không tìm thấy file “${selected.name}” trong thư mục đã chọn.`;$('btnRun').disabled=false;return}
+     throw error;
+    }
+    const [source,picked]=await Promise.all([selected.get(),handle.getFile()]);
+    if(source.size!==picked.size||source.lastModified!==picked.lastModified){$('status').textContent=`File “${selected.name}” trong thư mục đã chọn không khớp với file đã chọn.`;$('btnRun').disabled=false;return}
+   }
+  }catch(error){$('status').textContent='Không thể xác nhận thư mục nguồn: '+error.message;$('btnRun').disabled=false;return}
+ }
+ try{await loadLib('pdflib');if(!S.dir&&!srcDir&&S.files.length>1)await loadLib('jszip')}catch{$('status').textContent='Không tải được thư viện (cần mạng lần đầu, hoặc đặt file vào thư mục lib/).';$('btnRun').disabled=false;return}
+ let seal,parts,missing;
+ try{seal=await getAsset('seal.png');({parts,missing}=await resolveParts())}catch(e){$('status').textContent='Lỗi ảnh watermark: '+e.message;$('btnRun').disabled=false;return}
+ if(missing.length){$('status').textContent='Dừng lại vì lỗi: '+missing.join(', ');$('btnRun').disabled=false;return}
+ const outDir=srcDir||S.dir||null,results=[];
+ let ok=0;
+ for(let i=0;i<S.files.length;i++){
+  const f=S.files[i];$('status').textContent=`Đang xử lý ${i+1}/${S.files.length}: ${f.name}`;
+  try{
+   const outName=prefixOf(i)+f.name;
+   const bytes=await processPdf(await (await f.get()).arrayBuffer(),seal,parts);
+   if(outDir){const w=await (await outDir.getFileHandle(outName,{create:true})).createWritable();await w.write(bytes);await w.close()}
+   else results.push({name:outName,bytes});
+   ok++;log('✓ '+f.name+' → '+outName,'ok');
+  }catch(e){log(`✗ ${f.name}: ${e.message||e}`,'er')}
+  $('bar').firstChild.style.width=((i+1)/S.files.length*100)+'%';
+  await new Promise(r=>setTimeout(r));
+ }
+ if(!outDir&&results.length){
+  if(results.length===1)dl(new Blob([results[0].bytes],{type:'application/pdf'}),results[0].name);
+  else{const zip=new JSZip();results.forEach(r=>zip.file(r.name,r.bytes));dl(await zip.generateAsync({type:'blob'}),'output.zip')}
+ }
+ $('status').textContent=`Xong: ${ok}/${S.files.length} file thành công.`+(outDir?' Đã lưu cùng thư mục với file nguồn.':'');
+ $('btnRun').disabled=false;
+};
+renderPrefixes();layout();loadDefaultWatermarks();
+</script>
+</body>
+</html>

@@ -477,6 +477,13 @@ http.createServer(async (req, res) => {
   try {
     if (u.pathname === '/') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/index.html')), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
     if (u.pathname === '/extract.html') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/extract.html')), 'text/html; charset=utf-8');
+    if (u.pathname === '/watermark.html') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/watermark.html')), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
+    const watermarkAsset = /^\/watermark\/(seal\.png|(?:days|months|years)\/[A-Za-z0-9_-]+\.png)$/.exec(u.pathname);
+    if (watermarkAsset) {
+      const filePath = path.join(__dir, 'watermark', ...watermarkAsset[1].split('/'));
+      if (!fs.existsSync(filePath)) return send(res, 404, '{"error":"watermark not found"}');
+      return send(res, 200, fs.readFileSync(filePath), 'image/png', { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    }
     if (u.pathname === '/sotien.gs') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/sotien.gs')), 'text/javascript; charset=utf-8');
     if (u.pathname === '/img/stamp.png') return send(res, 200, fs.readFileSync(path.join(__dir, 'img/stamp.png')), 'image/png');
 
