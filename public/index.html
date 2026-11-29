@@ -128,6 +128,7 @@ input[readonly]{background:#f8fbf8;color:#53645a}
 .pdf-review-actions{position:absolute;top:6px;right:6px;z-index:1;display:flex;gap:5px}
 .pdf-review-action{width:26px;height:26px;display:grid;place-items:center;padding:0;border:1px solid rgba(32,48,39,.18);border-radius:7px;background:#fff;color:#405148;font-family:inherit;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.16)}
 .pdf-review-action:hover{background:#f4f8f5;color:var(--green-dark)}
+.pdf-review-action:disabled{opacity:.55;cursor:wait}
 .pdf-review-close{font-size:20px}
 @keyframes pdf-review-slide-in{from{transform:translateX(-18px);opacity:.85}to{transform:translateX(0);opacity:1}}
 .extract-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -242,6 +243,9 @@ select option:hover,select option:checked{background:var(--green)!important;colo
           <div class="pdf-review" id="pdfReview" hidden>
             <iframe id="pdfReviewFrame" title="Xem trước PDF căn cước"></iframe>
             <div class="pdf-review-actions">
+              <button class="pdf-review-action" id="pdfReviewRotateLeft" type="button" aria-label="Xoay PDF sang trái" title="Xoay trái 90°">↶</button>
+              <button class="pdf-review-action" id="pdfReviewRotateRight" type="button" aria-label="Xoay PDF sang phải" title="Xoay phải 90°">↷</button>
+              <button class="pdf-review-action" id="pdfReviewRotateReset" type="button" aria-label="Đặt lại hướng PDF" title="Đặt lại hướng">⟲</button>
               <button class="pdf-review-action" id="pdfReviewExpand" type="button" aria-label="Mở rộng trình xem PDF" title="Mở rộng">⛶</button>
               <button class="pdf-review-action pdf-review-close" id="pdfReviewClose" type="button" aria-label="Thu nhỏ trình xem PDF" title="Thu nhỏ">×</button>
             </div>
@@ -494,15 +498,48 @@ window.addEventListener('message',event=>{
 const pdfInput=document.getElementById('pdfFile'), dropzone=document.getElementById('dropzone'), fileName=document.getElementById('fileName');
 const pdfReview=document.getElementById('pdfReview'), pdfReviewFrame=document.getElementById('pdfReviewFrame');
 const pdfReviewReopen=document.getElementById('pdfReviewReopen');
-let pdfReviewUrl=null;
+let pdfReviewUrl=null,pdfReviewFile=null,pdfReviewRotation=0,pdfReviewToken=0;
 const extractStatus=document.getElementById('extractStatus');
+const pdfRotationButtons=['pdfReviewRotateLeft','pdfReviewRotateRight','pdfReviewRotateReset'].map(id=>document.getElementById(id));
 function openPdfReview(file){
+ pdfReviewToken++;
  if(pdfReviewUrl)URL.revokeObjectURL(pdfReviewUrl);
+ pdfReviewFile=file;
+ pdfReviewRotation=0;
  pdfReviewUrl=URL.createObjectURL(file);
  pdfReviewFrame.src=pdfReviewUrl+'#toolbar=0&navpanes=0&view=FitH';
+ pdfRotationButtons.forEach(button=>button.disabled=false);
  pdfReviewReopen.hidden=false;
  expandPdfReview();
 }
+async function rotatePdfReview(rotation){
+ if(!pdfReviewFile)return;
+ const token=++pdfReviewToken,file=pdfReviewFile;
+ const nextRotation=rotation===0?0:(pdfReviewRotation+rotation+360)%360;
+ pdfRotationButtons.forEach(button=>button.disabled=true);
+ try{
+  await loadExportScript('PDF-Lib',['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'],()=>!!window.PDFLib);
+  const document=await window.PDFLib.PDFDocument.load(await file.arrayBuffer());
+  for(const page of document.getPages()){
+   const originalAngle=page.getRotation().angle;
+   page.setRotation(window.PDFLib.degrees((originalAngle+nextRotation+360)%360));
+  }
+  const blob=new Blob([await document.save()],{type:'application/pdf'});
+  const nextUrl=URL.createObjectURL(blob);
+  if(token!==pdfReviewToken){URL.revokeObjectURL(nextUrl);return}
+  if(pdfReviewUrl)URL.revokeObjectURL(pdfReviewUrl);
+  pdfReviewUrl=nextUrl;
+  pdfReviewRotation=nextRotation;
+  pdfReviewFrame.src=pdfReviewUrl+'#toolbar=0&navpanes=0&view=FitH';
+ }catch(error){
+  if(token===pdfReviewToken)setExtractionStatus('Không thể xoay PDF: '+(error.message||error));
+ }finally{
+  if(token===pdfReviewToken)pdfRotationButtons.forEach(button=>button.disabled=false);
+ }
+}
+document.getElementById('pdfReviewRotateLeft').addEventListener('click',()=>rotatePdfReview(-90));
+document.getElementById('pdfReviewRotateRight').addEventListener('click',()=>rotatePdfReview(90));
+document.getElementById('pdfReviewRotateReset').addEventListener('click',()=>rotatePdfReview(0));
 function minimizePdfReview(){
  pdfReview.hidden=true;
  pdfReview.classList.remove('expanded');
