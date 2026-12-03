@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Format excel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--green:#4CAF50;--green-dark:#388e3c;--green-soft:#eaf6eb;--ink:#203027;--muted:#718078;--line:#dce8df;--bg:#f4f8f5;--shadow:0 8px 28px rgba(36,83,48,.08)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;min-height:100vh;height:100vh}
+.topbar{flex:none;height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:16px;min-width:0}
+.brand-tabs{display:flex;align-items:center;gap:4px;margin-left:10px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.brand-tabs::-webkit-scrollbar{display:none}
+.brand-tab{flex:none;padding:7px 10px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:650;text-decoration:none}
+.brand-tab:hover,.brand-tab[aria-current=page]{background:var(--green-soft);color:var(--green-dark)}
+.logo{width:30px;height:30px;border-radius:10px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:16px}
+.status{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:999px;background:var(--green-soft);color:var(--green-dark);font-size:12px;font-weight:650;white-space:nowrap}
+.status:before{content:"";width:7px;height:7px;background:var(--green);border-radius:50%}
+main{flex:1;min-height:0;width:100%;max-width:1500px;margin:0 auto;padding:14px 24px 16px;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"src top" "src tgt";gap:12px}
+.panel{min-height:0;min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.panel-head{flex:none;padding:10px 16px;border-bottom:1px solid #edf2ee;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-title{font-size:14px;font-weight:750;display:flex;align-items:center;gap:10px}
+.step{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:var(--green-soft);color:var(--green-dark);font-size:11px;font-weight:800}
+.count{font-size:12px;color:var(--muted)}
+#src{grid-area:src}
+#tgt{grid-area:tgt}
+.top{grid-area:top;min-height:0;display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.intro{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:2px 4px}
+.eyebrow{color:var(--green-dark);font-weight:700;font-size:12px}
+h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.4px}
+.subtitle{margin:0;color:var(--muted);font-size:12.5px;max-width:520px}
+.actions{display:grid;grid-template-columns:repeat(2,max-content);gap:8px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:8px;margin-top:4px}
+.opts label{display:block;font-size:11.5px;font-weight:700;color:#405148;margin:0 0 3px}
+.opts select,.opts input{width:100%;height:34px;border:1px solid #d8e4db;border-radius:10px;background:#fff;padding:0 10px;font:inherit;font-size:13px;outline:none}
+.opts select:focus,.opts input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(76,175,80,.13)}
+.opts select:disabled,.opts input:disabled{background:#f3f7f4;color:#9aa8a0;cursor:not-allowed}
+.btn{height:36px;border-radius:10px;padding:0 13px;border:1px solid var(--green);font:700 12px inherit;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 10px rgba(76,175,80,.18)}
+.btn-primary:hover{background:var(--green-dark)}
+.btn-outline{background:#fff;color:var(--green-dark)}
+.btn-outline:hover{background:var(--green-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.msg{min-height:18px;font-size:12px;color:var(--green-dark);font-weight:650}
+.msg.error{color:#b4232c}
+.cards{flex:none;display:flex;gap:12px}
+.card{width:410px}
+.card .body{padding:12px;display:flex;flex-direction:column;gap:6px}
+.dropzone{height:68px;border:1.5px dashed #9bcda0;border-radius:12px;background:#f7fcf7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:8px;cursor:pointer;transition:.2s}
+.dropzone:hover,.dropzone.dragover{background:#eaf6eb;border-color:var(--green);box-shadow:0 0 0 3px rgba(76,175,80,.09)}
+.dropzone:focus-visible{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(76,175,80,.2)}
+.upload-icon{width:30px;height:30px;border-radius:10px;background:#e2f3e4;color:var(--green-dark);display:grid;place-items:center;font-size:17px}
+.dropzone strong{font-size:12px}
+.file-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--green-dark);font-weight:650;min-height:15px}
+.search{margin:10px 12px 0}
+.search input{width:100%;height:34px;border:1.5px solid #b8dcbc;border-radius:10px;background:#fbfffb;padding:0 12px;font:inherit;font-size:13px;outline:none}
+.search input:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(76,175,80,.13)}
+.list{flex:1;min-height:0;overflow:auto;padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#b8dcbc transparent}
+.empty{margin:auto;padding:12px;text-align:center;color:#a4b0a8;font-size:12px}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #c5e5c8;border-radius:10px;background:var(--green-soft);color:var(--green-dark);font-size:13px;font-weight:650;cursor:grab;user-select:none;transition:.15s}
+.chip:hover{border-color:var(--green)}
+.chip:active{cursor:grabbing}
+.chip .grip{color:#8bbf90;font-size:12px;letter-spacing:-2px}
+.chip .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .used{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:var(--muted)}
+.chip.selected{background:var(--green);border-color:var(--green-dark);color:#fff}
+.chip.selected .grip,.chip.selected .used{color:#e3f4e5}
+.chip.dragging{opacity:.5}
+.slots{flex:1;min-height:0;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;align-content:start;scrollbar-width:thin;scrollbar-color:#b8dcbc transparent}
+.slots .empty{grid-column:1/-1}
+.slot{min-width:0;border:1px solid #d8e4db;border-radius:12px;background:#fff;padding:8px 10px 10px;transition:.15s}
+.slot label{display:block;font-size:11.5px;font-weight:700;color:#405148;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop{height:34px;display:flex;align-items:center;gap:6px;padding:0 8px;border:1.5px dashed #b8dcbc;border-radius:9px;background:#fbfffb;color:#a4b0a8;font-size:12px;cursor:pointer}
+.slot.over{border-color:var(--green);box-shadow:0 0 0 3px rgba(76,175,80,.13)}
+.slot.over .drop{background:var(--green-soft);border-color:var(--green)}
+.slot.filled .drop{border-style:solid;border-color:#65e8e2;background:#d9fbff;color:var(--ink);font-weight:650;font-size:12.5px}
+.slot.filled{border-color:#65e8e2}
+.slot .drop span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.slot .x{flex:none;width:20px;height:20px;border:0;border-radius:6px;background:rgba(32,48,39,.1);color:#405148;cursor:pointer;font-size:13px;line-height:1}
+.slot .x:hover{background:#FF6F75;color:#fff}
+input[type=file]{display:none}
+@media(max-width:1000px){.actions{grid-template-columns:repeat(2,1fr)}body{height:auto}main{display:flex;flex-direction:column}.top{flex-direction:column-reverse}.cards{width:100%}.card{flex:1;width:auto}#src .list{max-height:260px}}
+@media(max-width:650px){.topbar{padding:0 17px}.cards{flex-direction:column}.card{width:100%}main{padding:14px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">✓</div><nav class="brand-tabs" aria-label="Điều hướng chính"><a class="brand-tab" href="/">Hợp đồng+</a><a class="brand-tab" href="/watermark.html">Chứng từ+</a><a class="brand-tab" href="/bbnt.html">Nghiệm thu +</a><a class="brand-tab" href="/taichiem.html">Tái chiếm+</a><a class="brand-tab" href="/migrate.html" aria-current="page">Format excel +</a></nav></div>
+  <span class="status" id="status">Đã ghép 0/0 cột</span>
+</header>
+
+<main>
+  <section class="panel" id="src" aria-label="Cột file nguồn">
+    <div class="panel-head"><div class="panel-title"><span class="step">1</span>Cột file nguồn</div><span class="count" id="srcCount">0 cột</span></div>
+    <div class="search"><input id="srcSearch" type="search" placeholder="Tìm cột nguồn…" aria-label="Tìm cột nguồn"></div>
+    <div class="list" id="srcList"><div class="empty">Chọn File nguồn để hiển thị tiêu đề cột. Kéo cột sang ô bên dưới để ghép.</div></div>
+  </section>
+
+  <div class="top">
+    <div class="intro">
+      <div><div class="eyebrow">Format excel +</div><h1>Ghép cột Excel</h1><div class="count">Kéo cột nguồn thả vào cột đích, hoặc chọn cột rồi bấm ô đích.</div></div>
+      <div class="actions">
+        <button class="btn btn-outline" id="btnTemplate" type="button" title="Sheet1: cột A = cột file nguồn, cột B = cột file đích">⬆ Import theo mẫu</button>
+        <button class="btn btn-outline" id="btnAuto" type="button">Tự khớp theo tên</button>
+        <button class="btn btn-outline" id="btnClear" type="button">Xóa ghép</button>
+        <button class="btn btn-primary" id="btnExport" type="button" disabled>Xuất Excel</button>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+      <input type="file" id="tplInput" accept=".xlsx,.xls">
+    </div>
+    <div class="cards">
+      <section class="panel card"><div class="panel-head"><div class="panel-title"><span class="step">1</span>File nguồn</div></div>
+        <div class="body"><div class="dropzone" id="dzSrc" tabindex="0" role="button" aria-label="Chọn file nguồn"><div class="upload-icon">⇪</div><strong>Kéo thả hoặc bấm chọn</strong></div><div class="file-name" id="nameSrc"></div><div class="opts"><div><label for="shSrc">Sheet</label><select id="shSrc" disabled></select></div><div><label for="hrSrc">Từ hàng</label><input id="hrSrc" type="number" min="1" value="1" disabled></div><div><label for="hrSrcTo">Đến hàng</label><input id="hrSrcTo" type="number" min="1" value="1" disabled></div></div></div>
+        <input type="file" id="inSrc" accept=".xlsx,.xls,.csv"></section>
+      <section class="panel card"><div class="panel-head"><div class="panel-title"><span class="step">2</span>File đích</div></div>
+        <div class="body"><div class="dropzone" id="dzTgt" tabindex="0" role="button" aria-label="Chọn file đích"><div class="upload-icon">⇪</div><strong>Kéo thả hoặc bấm chọn</strong></div><div class="file-name" id="nameTgt"></div><div class="opts"><div><label for="shTgt">Sheet</label><select id="shTgt" disabled></select></div><div><label for="hrTgt">Từ hàng</label><input id="hrTgt" type="number" min="1" value="1" disabled></div><div><label for="hrTgtTo">Đến hàng</label><input id="hrTgtTo" type="number" min="1" value="1" disabled></div></div></div>
+        <input type="file" id="inTgt" accept=".xlsx,.xls,.csv"></section>
+    </div>
+  </div>
+
+  <section class="panel" id="tgt" aria-label="Cột file đích">
+    <div class="panel-head"><div class="panel-title"><span class="step">2</span>Cột file đích</div><span class="count" id="tgtCount">0 cột</span></div>
+    <div class="slots" id="slots"><div class="empty">Chọn File đích hoặc Import theo mẫu để hiển thị các cột đích.</div></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var src={name:"",cols:[],rows:[]};   // cols: {idx,name}
+  var tgt={name:"",cols:[]};           // cols: names
+  var map={};                           // target index -> source col position
+  var selected=null;                    // selected source col position
+
+  function msg(t,err){var m=$("msg");m.textContent=t||"";m.className="msg"+(err?" error":"")}
+
+  function readBook(file){
+    return new Promise(function(ok,fail){
+      var r=new FileReader();
+      r.onload=function(){try{ok(XLSX.read(new Uint8Array(r.result),{type:"array"}))}catch(e){fail(e)}};
+      r.onerror=fail;r.readAsArrayBuffer(file);
+    });
+  }
+  function aoa(ws){var r=XLSX.utils.decode_range(ws["!ref"]||"A1");r.s={r:0,c:0};return XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:true,range:r})}
+  function clean(v){return String(v==null?"":v).trim()}
+
+  // ---- loaders ----
+  var srcWb=null,tgtWb=null;
+  function fillSheets(sel,wb){
+    sel.textContent="";
+    wb.SheetNames.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o)});
+    sel.value=wb.SheetNames.indexOf("Sheet1")>=0?"Sheet1":wb.SheetNames[0];
+  }
+  function rowRange(k){
+    var f=Math.max(1,parseInt($("hr"+k).value,10)||1),t=Math.max(1,parseInt($("hr"+k+"To").value,10)||f);
+    if(t<f)t=f;$("hr"+k).value=f;$("hr"+k+"To").value=t;return [f,t];
+  }
+  // Header may span rows from..to (1-based); parts of a column are joined, merged cells are filled.
+  function readHeader(wb,sheet,from,to){
+    var ws=wb.Sheets[sheet],data=aoa(ws),cols=[],width=0,r,c;
+    (ws["!merges"]||[]).forEach(function(m){
+      var v=data[m.s.r]&&data[m.s.r][m.s.c];if(v===undefined||clean(v)==="")return;
+      for(r=Math.max(m.s.r,from-1);r<=Math.min(m.e.r,to-1);r++)for(c=m.s.c;c<=m.e.c;c++){if(!data[r])data[r]=[];data[r][c]=v}
+    });
+    for(r=from-1;r<=to-1;r++)width=Math.max(width,(data[r]||[]).length);
+    for(c=0;c<width;c++){
+      var parts=[];
+      for(r=from-1;r<=to-1;r++){var n=clean(data[r]&&data[r][c]);if(n&&parts[parts.length-1]!==n)parts.push(n)}
+      if(parts.length)cols.push({idx:c,name:parts.join(" ")});
+    }
+    return {cols:cols,data:data};
+  }
+  function parseSource(){
+    if(!srcWb)return;
+    var rg=rowRange("Src"),h=readHeader(srcWb,$("shSrc").value,rg[0],rg[1]);
+    src={name:src.name,cols:h.cols,rows:h.data.slice(rg[1])};map={};selected=null;
+    msg(h.cols.length?"File nguồn: "+h.cols.length+" cột, "+src.rows.length+" dòng dữ liệu.":"Không có tiêu đề ở hàng "+rg[0]+"–"+rg[1]+" của file nguồn.",!h.cols.length);
+    render();
+  }
+  function parseTarget(){
+    if(!tgtWb)return;
+    var rg=rowRange("Tgt"),h=readHeader(tgtWb,$("shTgt").value,rg[0],rg[1]);
+    tgt={name:tgt.name,cols:h.cols};map={};
+    msg(h.cols.length?"File đích: "+h.cols.length+" cột.":"Không có tiêu đề ở hàng "+rg[0]+"–"+rg[1]+" của file đích.",!h.cols.length);
+    render();
+  }
+  function loadSource(file){
+    readBook(file).then(function(wb){
+      srcWb=wb;src={name:file.name,cols:[],rows:[]};$("nameSrc").textContent=file.name;
+      fillSheets($("shSrc"),wb);$("hrSrc").value=1;$("hrSrcTo").value=1;
+      $("shSrc").disabled=$("hrSrc").disabled=$("hrSrcTo").disabled=false;parseSource();
+    }).catch(function(){msg("Không đọc được file nguồn.",true)});
+  }
+  function loadTarget(file){
+    readBook(file).then(function(wb){
+      tgtWb=wb;tgt={name:file.name,cols:[]};$("nameTgt").textContent=file.name;
+      fillSheets($("shTgt"),wb);$("hrTgt").value=1;$("hrTgtTo").value=1;
+      $("shTgt").disabled=$("hrTgt").disabled=$("hrTgtTo").disabled=false;parseTarget();
+    }).catch(function(){msg("Không đọc được file đích.",true)});
+  }
+  // Mapping guide file: Sheet1, each row from row 1: A = source column letter, B = target column letter
+  function colIndex(v){
+    var s=clean(v).toUpperCase();
+    if(/^[A-Z]{1,3}$/.test(s)){var n=0;for(var i=0;i<s.length;i++)n=n*26+s.charCodeAt(i)-64;return n-1}
+    if(/^\d+$/.test(s))return parseInt(s,10)-1;
+    return -1;
+  }
+  function loadTemplate(file){
+    if(!src.cols.length||!tgt.cols.length){msg("Hãy chọn File nguồn và File đích trước khi import mẫu.",true);return}
+    readBook(file).then(function(wb){
+      var ws=wb.Sheets["Sheet1"];
+      if(!ws){msg("File mẫu cần có sheet tên “Sheet1”.",true);return}
+      var ok=0,skip=0,next={};
+      aoa(ws).forEach(function(r){
+        if(clean(r[0])===""&&clean(r[1])==="")return;
+        var a=colIndex(r[0]),b=colIndex(r[1]);
+        var sp=src.cols.findIndex(function(c){return c.idx===a}),tp=tgt.cols.findIndex(function(c){return c.idx===b});
+        if(a<0||b<0||sp<0||tp<0){skip++;return}
+        next[tp]=sp;ok++;
+      });
+      if(!ok){msg("File mẫu không có cặp cột nào khớp với file nguồn/đích.",true);return}
+      map=next;selected=null;render();
+      msg("Đã ghép "+ok+" cột theo mẫu"+(skip?", bỏ qua "+skip+" dòng không khớp.":"."),false);
+    }).catch(function(){msg("Không đọc được file mẫu.",true)});
+  }
+
+  // ---- mapping ----
+  function assign(t,s){map[t]=s;selected=null;render()}
+  function usedCount(s){var n=0;for(var k in map)if(map[k]===s)n++;return n}
+
+  function render(){renderSource();renderTarget();var m=Object.keys(map).length;
+    $("status").textContent="Đã ghép "+m+"/"+tgt.cols.length+" cột";
+    $("btnExport").disabled=!(m&&src.cols.length&&tgt.cols.length)}
+
+  function renderSource(){
+    var q=$("srcSearch").value.trim().toLowerCase(),list=$("srcList");
+    $("srcCount").textContent=src.cols.length+" cột";list.textContent="";
+    if(!src.cols.length){list.innerHTML='<div class="empty">Chọn File nguồn để hiển thị tiêu đề cột. Kéo cột sang ô bên dưới để ghép.</div>';return}
+    var shown=0;
+    src.cols.forEach(function(c,pos){
+      if(q&&c.name.toLowerCase().indexOf(q)<0)return;shown++;
+      var d=document.createElement("div");d.className="chip"+(selected===pos?" selected":"");d.draggable=true;d.title=c.name;
+      d.innerHTML='<span class="grip">⋮⋮</span><span class="name"></span>';d.querySelector(".name").textContent=c.name;
+      var u=usedCount(pos);if(u){var s=document.createElement("span");s.className="used";s.textContent="×"+u;d.appendChild(s)}
+      d.addEventListener("dragstart",function(e){e.dataTransfer.setData("text/plain",String(pos));e.dataTransfer.effectAllowed="copy";d.classList.add("dragging")});
+      d.addEventListener("dragend",function(){d.classList.remove("dragging")});
+      d.addEventListener("click",function(){selected=selected===pos?null:pos;renderSource()});
+      list.appendChild(d);
+    });
+    if(!shown)list.innerHTML='<div class="empty">Không có cột phù hợp.</div>';
+  }
+
+  function renderTarget(){
+    var box=$("slots");box.textContent="";$("tgtCount").textContent=tgt.cols.length+" cột";
+    if(!tgt.cols.length){box.innerHTML='<div class="empty">Chọn File đích hoặc Import theo mẫu để hiển thị các cột đích.</div>';return}
+    tgt.cols.forEach(function(col,t){
+      var name=col.name;
+      var s=document.createElement("div"),has=map[t]!=null;
+      s.className="slot"+(has?" filled":"");
+      var l=document.createElement("label");l.textContent=name;l.title=name;
+      var d=document.createElement("div");d.className="drop";
+      var sp=document.createElement("span");sp.textContent=has?src.cols[map[t]].name:"Thả cột nguồn vào đây";d.appendChild(sp);
+      if(has){var x=document.createElement("button");x.type="button";x.className="x";x.textContent="×";x.title="Bỏ ghép";x.addEventListener("click",function(e){e.stopPropagation();delete map[t];render()});d.appendChild(x)}
+      s.appendChild(l);s.appendChild(d);
+      s.addEventListener("dragover",function(e){e.preventDefault();s.classList.add("over")});
+      s.addEventListener("dragleave",function(){s.classList.remove("over")});
+      s.addEventListener("drop",function(e){e.preventDefault();s.classList.remove("over");var p=parseInt(e.dataTransfer.getData("text/plain"),10);if(!isNaN(p)&&src.cols[p])assign(t,p)});
+      s.addEventListener("click",function(){if(selected!=null)assign(t,selected)});
+      box.appendChild(s);
+    });
+  }
+
+  // ---- export ----
+  function exportXlsx(){
+    var out=[tgt.cols.map(function(c){return c.name})];
+    src.rows.forEach(function(r){
+      if(r.every(function(v){return clean(v)===""}))return;
+      out.push(tgt.cols.map(function(_,t){return map[t]==null?"":(r[src.cols[map[t]].idx]==null?"":r[src.cols[map[t]].idx])}));
+    });
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(out),"Sheet1");
+    XLSX.writeFile(wb,"ket-qua-ghep-cot.xlsx");
+    msg("Đã xuất "+(out.length-1)+" dòng.");
+  }
+  function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"")}
+  function auto(){
+    if(!src.cols.length||!tgt.cols.length){msg("Cần chọn cả File nguồn và File đích trước.",true);return}
+    var n=0;tgt.cols.forEach(function(col,t){
+      var name=col.name;
+      for(var p=0;p<src.cols.length;p++)if(norm(src.cols[p].name)===norm(name)){map[t]=p;n++;break}
+    });
+    msg(n?"Đã tự khớp "+n+" cột theo tên.":"Không có cột nào trùng tên.",!n);render();
+  }
+
+  // ---- wiring ----
+  function wireDrop(dz,input,fn){
+    dz.addEventListener("click",function(){input.click()});
+    dz.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click()}});
+    dz.addEventListener("dragover",function(e){e.preventDefault();dz.classList.add("dragover")});
+    dz.addEventListener("dragleave",function(){dz.classList.remove("dragover")});
+    dz.addEventListener("drop",function(e){e.preventDefault();dz.classList.remove("dragover");if(e.dataTransfer.files[0])fn(e.dataTransfer.files[0])});
+    input.addEventListener("change",function(){if(input.files[0])fn(input.files[0]);input.value=""});
+  }
+  wireDrop($("dzSrc"),$("inSrc"),loadSource);
+  wireDrop($("dzTgt"),$("inTgt"),loadTarget);
+  $("btnTemplate").addEventListener("click",function(){$("tplInput").click()});
+  $("tplInput").addEventListener("change",function(){var f=this.files[0];if(f)loadTemplate(f);this.value=""});
+  $("btnAuto").addEventListener("click",auto);
+  $("btnClear").addEventListener("click",function(){map={};selected=null;render();msg("")});
+  $("btnExport").addEventListener("click",exportXlsx);
+  $("shSrc").addEventListener("change",parseSource);$("hrSrc").addEventListener("change",parseSource);$("hrSrcTo").addEventListener("change",parseSource);
+  $("shTgt").addEventListener("change",parseTarget);$("hrTgt").addEventListener("change",parseTarget);$("hrTgtTo").addEventListener("change",parseTarget);
+  $("srcSearch").addEventListener("input",renderSource);
+})();
+</script>
+</body>
+</html>

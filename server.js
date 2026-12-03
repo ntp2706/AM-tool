@@ -478,6 +478,9 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/index.html')), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
     if (u.pathname === '/extract.html') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/extract.html')), 'text/html; charset=utf-8');
     if (u.pathname === '/watermark.html') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/watermark.html')), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
+    if (u.pathname === '/bbnt.html') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/bbnt.html')), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
+    if (u.pathname === '/taichiem.html') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/taichiem.html')), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
+    if (u.pathname === '/migrate.html') return send(res, 200, fs.readFileSync(path.join(__dir, 'public/migrate.html')), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
     const watermarkAsset = /^\/watermark\/(seal\.png|(?:days|months|years)\/[A-Za-z0-9_-]+\.png)$/.exec(u.pathname);
     if (watermarkAsset) {
       const filePath = path.join(__dir, 'watermark', ...watermarkAsset[1].split('/'));

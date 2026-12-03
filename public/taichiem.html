@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tái chiếm+</title>
+<style>
+:root{--green:#4CAF50;--green-dark:#388e3c;--green-soft:#eaf6eb;--ink:#203027;--muted:#718078;--line:#dce8df;--bg:#f4f8f5;--shadow:0 8px 28px rgba(36,83,48,.08);--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23688071' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{flex:none;height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:16px;min-width:0}
+.logo{width:30px;height:30px;border-radius:10px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:16px}
+.brand-tabs{display:flex;gap:4px;margin-left:10px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.brand-tabs::-webkit-scrollbar{display:none}
+.brand-tab{flex:none;padding:7px 10px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:650;text-decoration:none}
+.brand-tab:hover,.brand-tab[aria-current=page]{background:var(--green-soft);color:var(--green-dark)}
+main{flex:1;min-height:0;width:100%;max-width:1500px;margin:0 auto;padding:14px 24px 16px;display:flex;flex-direction:column}
+.page-head{flex:none;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;gap:20px}
+.eyebrow{color:var(--green-dark);font-weight:700;text-transform:uppercase;letter-spacing:.09em;font-size:10px}
+h1{font-size:22px;line-height:1.2;margin:2px 0;letter-spacing:-.4px}
+.subtitle{margin:0;color:var(--muted);font-size:12.5px}
+.status{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:999px;background:var(--green-soft);color:var(--green-dark);font-size:12px;font-weight:650;white-space:nowrap}
+.status:before{content:"";width:7px;height:7px;background:var(--green);border-radius:50%}
+.layout{display:grid;grid-template-columns:400px minmax(0,1fr);gap:18px;align-items:stretch;flex:1;min-height:0}
+.panel{display:flex;flex-direction:column;min-height:0;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.panel-head{flex:none;padding:11px 20px;border-bottom:1px solid #edf2ee;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+.panel-title{font-size:14px;font-weight:750;display:flex;align-items:center;gap:10px}
+.step{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:var(--green-soft);color:var(--green-dark);font-size:11px;font-weight:800}
+.panel-hint{font-size:12px;color:var(--muted)}
+.form{flex:1;min-height:0;overflow:auto;padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.field{min-width:0}
+label{display:block;font-size:11.5px;font-weight:700;color:#405148;margin:0 0 4px}
+.required{color:var(--green);margin-left:3px}
+small.note{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.4}
+input,select{width:100%;height:36px;border:1px solid #d8e4db;border-radius:10px;background:#fff;padding:0 12px;color:var(--ink);font:inherit;font-size:13px;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+input::placeholder{color:#a4b0a8}
+input:hover,select:hover{border-color:#9dcea2}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(76,175,80,.13)}
+select{appearance:none;background-image:var(--chev);background-position:right 12px center;background-size:12px 8px;background-repeat:no-repeat}
+.field.has-value input,.field.has-value select{background-color:#d9fbff;border-color:#65e8e2}
+.field.has-value select{background-image:var(--chev)}
+.field.invalid input,.field.invalid select{background-color:#FF6F75;border-color:#f3545d}
+.field.invalid label{color:#b4232c}
+.dropzone{height:104px;border:1.5px dashed #9bcda0;border-radius:12px;background:#f7fcf7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:8px;cursor:pointer;transition:.2s}
+.dropzone:hover,.dropzone.dragover,.dropzone:focus{background:#eaf6eb;border-color:var(--green);box-shadow:0 0 0 3px rgba(76,175,80,.09);outline:none}
+.field.invalid .dropzone{background:#FF6F75;border-color:#f3545d}
+.upload-icon{width:30px;height:30px;border-radius:10px;background:#e2f3e4;color:var(--green-dark);display:grid;place-items:center;font-size:17px}
+.dropzone strong{font-size:12px}
+.dropzone small{color:var(--muted);font-size:11px}
+.file-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;color:var(--green-dark);font-weight:650}
+.btn{height:38px;border-radius:10px;padding:0 14px;border:1px solid var(--green);font:700 12px inherit;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 10px rgba(76,175,80,.18)}
+.btn-primary:hover{background:var(--green-dark);transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--green-dark)}
+.btn-outline:hover{background:var(--green-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+#go{width:100%;margin-top:2px}
+#msg{min-height:17px;color:#b4232c;font-size:12px}
+.preview-body{flex:1;min-height:0;padding:12px 20px 14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.stage{flex:1;min-height:0;width:100%;border:1.5px dashed #cfe3d2;border-radius:12px;background:#f7fcf7;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.empty{color:var(--muted);font-size:12.5px;text-align:center}
+.wrap{position:relative;display:none;line-height:0}
+.wrap canvas{display:block;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.15);background:#fff}
+.box{position:absolute;border:1.5px dashed var(--green);background:rgba(76,175,80,.1);cursor:move;touch-action:none;display:none}
+.box.active{display:block;border-style:solid;background:rgba(76,175,80,.16)}
+.handle{position:absolute;left:-8px;bottom:-8px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--green);cursor:nesw-resize;touch-action:none}
+.tools{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%}
+.tools .readout{min-width:92px;text-align:center;font-weight:700;color:var(--green-dark);font-size:12px;padding:0 6px}
+.tools .btn{height:34px;padding:0 12px}
+.bottom-note{flex:none;color:#89968e;font-size:11px;text-align:center}
+@media(max-width:1000px){body{display:block;height:auto;overflow:auto}main{display:block}.layout{display:grid;grid-template-columns:1fr}.panel{display:block}.stage{height:60vh;flex:none}.preview-body{display:flex}}
+@media(max-width:650px){.topbar{padding:0 17px}main{padding:14px 14px 25px}.page-head{flex-direction:column;align-items:flex-start;gap:8px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">✓</div>
+    <nav class="brand-tabs" aria-label="Điều hướng chính">
+      <a class="brand-tab" href="/">Hợp đồng+</a>
+      <a class="brand-tab" href="/watermark.html">Chứng từ+</a>
+      <a class="brand-tab" href="/bbnt.html">Nghiệm thu +</a>
+      <a class="brand-tab" href="/taichiem.html" aria-current="page">Tái chiếm+</a>
+      <a class="brand-tab" href="/migrate.html">Format excel +</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Tái chiếm+</div>
+      <h1>Đóng dấu thông tin lên ảnh</h1>
+      <p class="subtitle">Nhập ảnh, tọa độ và thời gian, sau đó kéo trực tiếp trên ảnh để chỉnh vị trí và cỡ chữ.</p>
+    </div>
+    <span class="status" id="status">Chưa có ảnh</span>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="step">1</span>Thông tin</div>
+        <div class="panel-hint">Trường có dấu * là bắt buộc</div>
+      </div>
+      <div class="form">
+        <div class="field" id="f-file">
+          <label>Ảnh (PNG/JPG)<span class="required">*</span></label>
+          <div class="dropzone" id="drop" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả ảnh">
+            <div class="upload-icon">⇪</div>
+            <strong>Kéo thả ảnh vào đây hoặc bấm để chọn</strong>
+            <small>PNG, JPG</small>
+            <span class="file-name" id="fname"></span>
+          </div>
+          <input type="file" id="file" accept="image/png,image/jpeg" hidden>
+        </div>
+        <div class="field" id="f-gmap">
+          <label for="gmap">Link Google Map<span class="required">*</span></label>
+          <input type="text" id="gmap" placeholder="https://www.google.com/maps/place/...">
+        </div>
+        <div class="field has-value" id="f-xa">
+          <label for="xa">Xã<span class="required">*</span></label>
+          <select id="xa">
+            <option>Cần Giuộc</option><option>Mỹ Lộc</option><option>Phước Lý</option><option>Phước Vĩnh Tây</option><option>Tân Tập</option>
+          </select>
+        </div>
+        <div class="field" id="f-dt">
+          <label for="dt">Ngày giờ<span class="required">*</span></label>
+          <input type="datetime-local" id="dt" step="1">
+        </div>
+        <button class="btn btn-primary" id="go" type="button">Xử lý</button>
+        <div id="msg" role="alert"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="step">2</span>Xem trước &amp; chỉnh sửa</div>
+        <button class="btn btn-primary" id="dl" type="button" disabled>⬇ Tải về</button>
+      </div>
+      <div class="preview-body">
+        <div class="tools">
+          <button class="btn btn-outline" id="dec" type="button" disabled>A−</button>
+          <span class="readout" id="size">Cỡ chữ: 12 pt</span>
+          <button class="btn btn-outline" id="inc" type="button" disabled>A+</button>
+          <button class="btn btn-outline" id="reset" type="button" disabled>Đặt lại vị trí</button>
+        </div>
+        <div class="stage">
+          <div class="empty" id="empty">Chọn ảnh để xem trước tại đây</div>
+          <div class="wrap" id="wrap">
+            <canvas id="cv"></canvas>
+            <div class="box" id="box"><div class="handle" id="handle" title="Kéo để đổi cỡ chữ"></div></div>
+          </div>
+        </div>
+        <div class="bottom-note">Kéo khung chữ để di chuyển · kéo chấm tròn ở góc dưới trái hoặc lăn chuột trên khung để đổi cỡ chữ.</div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var p2=function(n){return String(n).padStart(2,"0")};
+  var cv=$("cv"),ctx=cv.getContext("2d"),box=$("box");
+  var S={img:null,name:"",type:"",lines:null,px:16,mx:14,my:14,w:0,h:0,lh:20};
+
+  var n=new Date();
+  $("dt").value=n.getFullYear()+"-"+p2(n.getMonth()+1)+"-"+p2(n.getDate())+"T"+p2(n.getHours())+":"+p2(n.getMinutes())+":"+p2(n.getSeconds());
+
+  /* ---------- toạ độ ---------- */
+  function dms(t,h){var d=Math.floor(t/3600),m=Math.floor((t%3600)/60),s=t%60;return d+"\u00B0 "+p2(m)+"' "+p2(s)+"\" "+h}
+  function fromDMS(d,m,s){return Math.round(+d*3600+ +m*60+ +s)}
+  function fromDec(v){return Math.round(Math.abs(v)*3600)}
+  function parseCoords(link){
+    var t=link;
+    try{t=decodeURIComponent(link.replace(/\+/g," "))}catch(e){t=link.replace(/\+/g," ")}
+    var m=t.match(/(\d+)\s*[°º]\s*(\d+)\s*['′]\s*([\d.]+)\s*["″]?\s*([NS])[\s,]*(\d+)\s*[°º]\s*(\d+)\s*['′]\s*([\d.]+)\s*["″]?\s*([EW])/i);
+    if(m) return {lat:fromDMS(m[1],m[2],m[3]),ns:m[4].toUpperCase(),lng:fromDMS(m[5],m[6],m[7]),ew:m[8].toUpperCase()};
+    m=t.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+    if(!m) m=t.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+    if(!m) m=t.match(/[?&](?:q|ll|query|center|destination)=\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+    if(!m) m=t.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+    if(!m) return null;
+    var lat=parseFloat(m[1]),lng=parseFloat(m[2]);
+    if(Math.abs(lat)>90||Math.abs(lng)>180) return null;
+    return {lat:fromDec(lat),ns:lat>=0?"N":"S",lng:fromDec(lng),ew:lng>=0?"E":"W"};
+  }
+  function fmtDate(v){
+    var m=v.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
+    if(!m) return null;
+    return "Network: "+m[3]+" "+MON[+m[2]-1]+" "+m[1]+" at "+m[4]+":"+m[5]+":"+(m[6]||"00")+" GMT+7";
+  }
+
+  /* ---------- UI helpers ---------- */
+  function mark(id,bad){$(id).classList.toggle("invalid",!!bad)}
+  function err(t){$("msg").textContent=t}
+  function setStatus(t){$("status").textContent=t}
+  function pt(){return Math.round(S.px*72/96*2)/2}
+  function toggleTools(on){["dl","dec","inc","reset"].forEach(function(i){$(i).disabled=!on})}
+
+  /* ---------- vẽ ---------- */
+  function fit(){
+    if(!S.img) return;
+    var st=document.querySelector(".stage"),aw=st.clientWidth-24,ah=st.clientHeight-24;
+    if(aw<=0||ah<=0) return;
+    var k=Math.min(aw/cv.width,ah/cv.height);
+    cv.style.width=Math.floor(cv.width*k)+"px";cv.style.height=Math.floor(cv.height*k)+"px";
+  }
+  function draw(){
+    if(!S.img) return;
+    cv.width=S.img.naturalWidth; cv.height=S.img.naturalHeight;
+    fit();
+    ctx.drawImage(S.img,0,0);
+    if(!S.lines){box.classList.remove("active");return}
+    ctx.fillStyle="#fff";
+    ctx.font="normal "+S.px+"px Arial";
+    ctx.textAlign="right"; ctx.textBaseline="top";
+    S.lh=Math.round(S.px*1.25);
+    var w=0,x=cv.width-S.mx;
+    S.lines.forEach(function(t,i){w=Math.max(w,ctx.measureText(t).width);ctx.fillText(t,x,S.my+i*S.lh)});
+    S.w=w; S.h=S.lh*2+S.px*1.15;
+    box.style.left=((x-w)/cv.width*100)+"%";
+    box.style.top=(S.my/cv.height*100)+"%";
+    box.style.width=(w/cv.width*100)+"%";
+    box.style.height=(S.h/cv.height*100)+"%";
+    box.classList.add("active");
+    $("size").textContent="Cỡ chữ: "+pt()+" pt";
+  }
+
+  window.addEventListener("resize",fit);
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(document.querySelector(".stage"));
+
+  /* ---------- nạp ảnh ---------- */
+  function loadFile(f){
+    if(!f) return;
+    if(!/^image\/(png|jpeg)$/.test(f.type)){mark("f-file",1);return err("Chỉ hỗ trợ PNG hoặc JPG.")}
+    var fr=new FileReader();
+    fr.onerror=function(){err("Không đọc được file ảnh.")};
+    fr.onload=function(){
+      var img=new Image();
+      img.onerror=function(){mark("f-file",1);err("File ảnh không hợp lệ.")};
+      img.onload=function(){
+        S.img=img;S.name=f.name.replace(/\.[^.]+$/,"");S.type=f.type;S.lines=null;
+        S.px=16;S.mx=14;S.my=14;
+        $("fname").textContent=f.name;
+        mark("f-file",0);err("");
+        $("empty").style.display="none";$("wrap").style.display="inline-block";
+        toggleTools(false);setStatus("Đã nhận ảnh");
+        draw();
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(f);
+  }
+  var drop=$("drop"),fi=$("file");
+  drop.addEventListener("click",function(){fi.click()});
+  drop.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click()}});
+  fi.addEventListener("change",function(){loadFile(fi.files[0])});
+  ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("dragover")})});
+  ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("dragover")})});
+  drop.addEventListener("drop",function(e){loadFile(e.dataTransfer.files[0])});
+  // thả ảnh vào vùng xem trước cũng được
+  var stage=document.querySelector(".stage");
+  stage.addEventListener("dragover",function(e){e.preventDefault()});
+  stage.addEventListener("drop",function(e){e.preventDefault();loadFile(e.dataTransfer.files[0])});
+
+  /* ---------- xử lý ---------- */
+  ["gmap","dt"].forEach(function(id){$(id).addEventListener("input",function(){mark("f-"+id,0)})});
+  $("go").addEventListener("click",function(){
+    err("");
+    if(!S.img){mark("f-file",1);return err("Vui lòng chọn file ảnh PNG/JPG.")}
+    var l1=fmtDate($("dt").value);
+    if(!l1){mark("f-dt",1);return err("Vui lòng nhập ngày giờ.")}
+    var c=parseCoords($("gmap").value.trim());
+    if(!c){mark("f-gmap",1);return err("Không đọc được tọa độ từ link. Hãy dùng link Google Map đầy đủ (không phải link rút gọn).")}
+    S.lines=[l1,dms(c.lat,c.ns)+", "+dms(c.lng,c.ew),"X. "+$("xa").value+", Tây Ninh"];
+    toggleTools(true);setStatus("Đã xử lý");
+    draw();
+  });
+
+  /* ---------- tương tác trên ảnh ---------- */
+  function scale(){return cv.width/cv.getBoundingClientRect().width}
+  var drag=null;
+  box.addEventListener("pointerdown",function(e){
+    if(e.target.id==="handle") return;
+    e.preventDefault();box.setPointerCapture(e.pointerId);
+    drag={t:"move",x:e.clientX,y:e.clientY,mx:S.mx,my:S.my,k:scale()};
+  });
+  $("handle").addEventListener("pointerdown",function(e){
+    e.preventDefault();e.stopPropagation();$("handle").setPointerCapture(e.pointerId);
+    drag={t:"size",x:e.clientX,px:S.px,w:S.w,k:scale()};
+  });
+  function onMove(e){
+    if(!drag) return;
+    var dx=(e.clientX-drag.x)*drag.k,dy=(e.clientY-drag.y)*drag.k;
+    if(drag.t==="move"){
+      S.mx=Math.round(drag.mx-dx);S.my=Math.round(drag.my+dy);
+    }else{
+      var nw=drag.w-dx;
+      S.px=Math.max(6,Math.min(cv.width/2,drag.px*nw/drag.w));
+    }
+    draw();
+  }
+  function onUp(){drag=null}
+  box.addEventListener("pointermove",onMove);$("handle").addEventListener("pointermove",onMove);
+  box.addEventListener("pointerup",onUp);$("handle").addEventListener("pointerup",onUp);
+  box.addEventListener("pointercancel",onUp);$("handle").addEventListener("pointercancel",onUp);
+  box.addEventListener("wheel",function(e){
+    e.preventDefault();step(e.deltaY<0?1:-1);
+  },{passive:false});
+
+  function step(dir){
+    if(!S.lines) return;
+    S.px=Math.max(6,Math.min(cv.width/2,(pt()+dir*0.5)*96/72));
+    draw();
+  }
+  $("inc").addEventListener("click",function(){step(1)});
+  $("dec").addEventListener("click",function(){step(-1)});
+  $("reset").addEventListener("click",function(){S.mx=14;S.my=14;S.px=16;draw()});
+
+  /* ---------- tải về ---------- */
+  $("dl").addEventListener("click",function(){
+    if(!S.lines) return;
+    var png=S.type==="image/png";
+    cv.toBlob(function(b){
+      if(!b) return err("Không tạo được file ảnh.");
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(b);
+      a.download=(S.name||"anh")+"_dong-dau."+(png?"png":"jpg");
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},1500);
+    },png?"image/png":"image/jpeg",0.95);
+  });
+})();
+</script>
+</body>
+</html>
