@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tách chứng từ+</title>
+<style>
+:root{--green:#4CAF50;--green-dark:#388e3c;--green-soft:#eaf6eb;--ink:#203027;--muted:#718078;--line:#dce8df;--bg:#f4f8f5;--shadow:0 8px 28px rgba(36,83,48,.08)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;min-height:100vh}
+.topbar{flex:none;height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:16px}
+.brand-tabs{display:flex;align-items:center;gap:4px;margin-left:10px}
+.brand-tab{padding:7px 10px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:650;text-decoration:none}
+.brand-tab:hover,.brand-tab[aria-current=page]{background:var(--green-soft);color:var(--green-dark)}
+.logo{width:30px;height:30px;border-radius:10px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:16px}
+main{flex:1;min-height:0;width:100%;max-width:1700px;margin:0 auto;padding:14px 24px 16px;display:grid;grid-template-columns:68fr 32fr;gap:14px}
+.panel{min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{flex:none;padding:10px 16px;border-bottom:1px solid #edf2ee;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.panel-title{font-size:14px;font-weight:750;display:flex;align-items:center;gap:10px}
+.step{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:var(--green-soft);color:var(--green-dark);font-size:11px;font-weight:800}
+.panel-hint{font-size:12px;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{height:34px;border-radius:10px;padding:0 13px;border:1px solid var(--green);font:700 12px inherit;font-family:inherit;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 10px rgba(76,175,80,.18)}
+.btn-primary:hover:not(:disabled){background:var(--green-dark)}
+.btn-outline{background:#fff;color:var(--green-dark)}
+.btn-outline:hover:not(:disabled){background:var(--green-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pager{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:#405148}
+.pager[hidden]{display:none}
+.viewer{flex:1;min-height:0;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-content:start}
+.empty{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:240px;color:var(--muted);text-align:center;font-size:13px}
+.pg{position:relative;border:2px solid var(--line);border-radius:12px;background:#f8fbf8;padding:6px;cursor:grab;user-select:none;transition:border-color .15s,box-shadow .15s}
+.pg:hover{border-color:#9dcea2}
+.pg.sel{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 3px rgba(76,175,80,.18)}
+.pg canvas{display:block;width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.12);pointer-events:none}
+.pg-label{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;font-weight:700;color:#405148}
+.pg-tick{width:18px;height:18px;border-radius:6px;border:1.5px solid #b8dcbc;background:#fff;display:grid;place-items:center;font-size:12px;color:#fff}
+.pg.sel .pg-tick{background:var(--green);border-color:var(--green)}
+.pg-tags{margin-top:4px;display:flex;flex-wrap:wrap;gap:3px}
+.pg-tags span{padding:1px 6px;border-radius:6px;background:#d9fbff;border:1px solid #65e8e2;font-size:10px;font-weight:700}
+.side{min-height:0;display:grid;grid-template-rows:20fr 80fr;gap:14px}
+.dropzone{min-height:0;border:1.5px dashed #9bcda0;border-radius:18px;background:#f7fcf7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;cursor:pointer;transition:.2s;overflow:hidden}
+.dropzone:hover,.dropzone.dragover{background:var(--green-soft);border-color:var(--green);box-shadow:0 0 0 3px rgba(76,175,80,.09)}
+.upload-icon{width:30px;height:30px;flex:none;border-radius:10px;background:#e2f3e4;color:var(--green-dark);display:grid;place-items:center;font-size:17px}
+.dropzone strong{font-size:12px}
+.dropzone small{color:var(--muted);font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cells{min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px}
+.cell{min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.cell-title{flex:none;padding:8px 10px;border-bottom:1px solid #edf2ee;font-size:13px;font-weight:750;display:flex;justify-content:space-between;gap:4px;align-items:center}
+.cell-title em{font-style:normal;color:var(--green-dark);font-weight:700;font-size:10.5px}
+.cell-drop{flex:1;min-height:0;margin:6px;border:1.5px dashed #9bcda0;border-radius:9px;background:#f7fcf7;padding:5px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;overflow:auto;transition:.2s}
+.cell-drop.dragover{background:var(--green-soft);border-color:var(--green);box-shadow:0 0 0 3px rgba(76,175,80,.12)}
+.cell-drop.has{background:#d9fbff;border-color:#65e8e2}
+.cell-ph{margin:auto;color:#a4b0a8;font-size:11.5px;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 4px 0 8px;border-radius:7px;background:#fff;border:1px solid #65e8e2;font-size:11.5px;font-weight:700}
+.chip button{border:0;background:none;color:#b4232c;cursor:pointer;font-size:13px;line-height:1;padding:0 2px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.show{opacity:1}
+@media(max-width:1100px){body{display:block}main{display:block}.panel{margin-bottom:14px}.viewer{grid-template-columns:repeat(3,minmax(0,1fr));max-height:70vh}.side{display:block}.dropzone{height:130px;margin-bottom:14px}.cells{grid-template-rows:none;grid-auto-rows:150px}}
+@media(max-width:650px){.topbar{padding:0 14px}main{padding:14px}.viewer{grid-template-columns:repeat(2,minmax(0,1fr))}.cells{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">✓</div><nav class="brand-tabs" aria-label="Điều hướng chính"><a class="brand-tab" href="/">Hợp đồng+</a><a class="brand-tab" href="/watermark.html">Chứng từ+</a><a class="brand-tab" href="/bbnt.html">Nghiệm thu +</a><a class="brand-tab" href="/taichiem.html">Tái chiếm+</a><a class="brand-tab" href="/migrate.html">Format excel +</a><a class="brand-tab" href="/slit.html" aria-current="page">Tách chứng từ+</a><a class="brand-tab" href="/more.html">More+</a></nav></div>
+</header>
+<main>
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><span class="step">1</span><span id="fname">Xem trước PDF</span></div>
+      <div class="tools">
+        <div class="pager" id="pager" hidden>
+          <button class="btn btn-outline" id="prev">‹</button><span id="range"></span><button class="btn btn-outline" id="next">›</button>
+        </div>
+        <button class="btn btn-outline" id="selAll" disabled>Chọn các trang đang xem</button>
+        <button class="btn btn-outline" id="selNone" disabled>Bỏ chọn</button>
+        <button class="btn btn-primary" id="split" disabled>⬇ Tách file</button>
+      </div>
+    </div>
+    <div class="viewer" id="viewer"><div class="empty">Kéo thả hoặc chọn file PDF ở khung bên phải để bắt đầu.<br>Chọn một hoặc nhiều trang (Shift để chọn dải), rồi kéo vào ô chứng từ.</div></div>
+  </section>
+  <aside class="side">
+    <label class="dropzone" id="drop" tabindex="0">
+      <div class="upload-icon">⇪</div><strong>Kéo thả file PDF vào đây</strong><small id="dropName">hoặc bấm để chọn file</small>
+      <input type="file" id="file" accept="application/pdf" hidden>
+    </label>
+    <div class="cells" id="cells"></div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+const TITLES=['1.PĐK','1.PĐK_DS','2.HĐ','3.CCCD','4.GPKD','4.QĐTL','4.QĐBN','6.GUQ','8.PL_NĐ13'];
+const PER=10;
+const $=id=>document.getElementById(id);
+let bytes=null,doc=null,total=0,group=0,last=null,token=0,srcName='';
+const sel=new Set(),assign={};
+TITLES.forEach(t=>assign[t]=[]);
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* ---- Ô chứng từ ---- */
+const cells=$('cells');
+TITLES.forEach(t=>{
+  const c=document.createElement('div');c.className='cell';
+  c.innerHTML=`<div class="cell-title"><span>${t}</span><em></em></div><div class="cell-drop"><div class="cell-ph">Thả trang vào đây</div></div>`;
+  const dz=c.querySelector('.cell-drop');
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('dragover')});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('dragover'));
+  dz.addEventListener('drop',e=>{
+    e.preventDefault();dz.classList.remove('dragover');
+    let p;try{p=JSON.parse(e.dataTransfer.getData('text/plain'))}catch{return}
+    if(!Array.isArray(p))return;
+    assign[t]=[...new Set([...assign[t],...p])].sort((a,b)=>a-b);
+    renderCell(t);sel.clear();paint();tags();
+  });
+  c.dataset.t=t;cells.appendChild(c);
+});
+function renderCell(t){
+  const c=cells.querySelector(`[data-t="${t}"]`),dz=c.querySelector('.cell-drop'),a=assign[t];
+  c.querySelector('em').textContent=a.length?a.length+' trang':'';
+  dz.classList.toggle('has',a.length>0);
+  dz.innerHTML=a.length?'':'<div class="cell-ph">Thả trang vào đây</div>';
+  a.forEach(i=>{
+    const ch=document.createElement('span');ch.className='chip';ch.textContent='Tr. '+(i+1);
+    const x=document.createElement('button');x.textContent='×';x.title='Bỏ trang';
+    x.onclick=()=>{assign[t]=assign[t].filter(v=>v!==i);renderCell(t);tags()};
+    ch.appendChild(x);dz.appendChild(ch);
+  });
+  $('split').disabled=!total||!TITLES.some(k=>assign[k].length);
+}
+
+/* ---- Tải PDF ---- */
+const drop=$('drop'),fin=$('file');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('dragover')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('dragover')}));
+drop.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+fin.addEventListener('change',()=>{load(fin.files[0]);fin.value=''});
+async function load(f){
+  if(!f)return;
+  if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){toast('Chỉ nhận file PDF');return}
+  try{
+    bytes=new Uint8Array(await f.arrayBuffer());
+    doc=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+  }catch(err){toast('Không đọc được file PDF');return}
+  srcName=f.name;total=doc.numPages;group=0;last=null;sel.clear();
+  TITLES.forEach(t=>{assign[t]=[];renderCell(t)});
+  $('fname').textContent=f.name+' · '+total+' trang';
+  $('dropName').textContent=f.name;
+  ['selAll','selNone'].forEach(i=>$(i).disabled=false);
+  render();
+}
+
+/* ---- Viewer ---- */
+const viewer=$('viewer');
+function render(){
+  const my=++token,start=group*PER,end=Math.min(start+PER,total);
+  viewer.innerHTML='';viewer.scrollTop=0;
+  $('pager').hidden=total<=PER;
+  $('range').textContent=`Trang ${start+1}–${end} / ${total}`;
+  $('prev').disabled=group===0;$('next').disabled=end>=total;
+  const els=[];
+  for(let i=start;i<end;i++){
+    const d=document.createElement('div');d.className='pg'+(sel.has(i)?' sel':'');d.draggable=true;d.dataset.i=i;
+    d.innerHTML=`<canvas></canvas><div class="pg-label"><span>Trang ${i+1}</span><span class="pg-tick">${sel.has(i)?'✓':''}</span></div><div class="pg-tags"></div>`;
+    d.addEventListener('click',e=>pick(i,e));
+    d.addEventListener('dragstart',e=>{
+      if(!sel.has(i)){sel.clear();sel.add(i);paint()}
+      const arr=[...sel].sort((a,b)=>a-b);
+      e.dataTransfer.setData('text/plain',JSON.stringify(arr));e.dataTransfer.effectAllowed='copy';
+    });
+    viewer.appendChild(d);els.push(d);
+  }
+  tags();
+  (async()=>{
+    for(const d of els){
+      if(my!==token)return;
+      const pg=await doc.getPage(+d.dataset.i+1),vp=pg.getViewport({scale:1.0}),cv=d.querySelector('canvas');
+      const sc=Math.min(2,Math.max(.6,320/vp.width)),v=pg.getViewport({scale:sc});
+      cv.width=v.width;cv.height=v.height;
+      await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;
+    }
+  })();
+}
+function pick(i,e){
+  if(e.shiftKey&&last!==null){
+    const [a,b]=[Math.min(last,i),Math.max(last,i)];
+    for(let k=a;k<=b;k++)sel.add(k);
+  }else if(sel.has(i))sel.delete(i);else sel.add(i);
+  last=i;paint();
+}
+function paint(){
+  viewer.querySelectorAll('.pg').forEach(d=>{
+    const on=sel.has(+d.dataset.i);d.classList.toggle('sel',on);
+    d.querySelector('.pg-tick').textContent=on?'✓':'';
+  });
+}
+function tags(){
+  viewer.querySelectorAll('.pg').forEach(d=>{
+    const i=+d.dataset.i,box=d.querySelector('.pg-tags');box.innerHTML='';
+    TITLES.filter(t=>assign[t].includes(i)).forEach(t=>{const s=document.createElement('span');s.textContent=t;box.appendChild(s)});
+  });
+  $('split').disabled=!total||!TITLES.some(t=>assign[t].length);
+}
+$('prev').onclick=()=>{group--;render()};
+$('next').onclick=()=>{group++;render()};
+$('selAll').onclick=()=>{viewer.querySelectorAll('.pg').forEach(d=>sel.add(+d.dataset.i));paint()};
+$('selNone').onclick=()=>{sel.clear();paint()};
+
+/* ---- Tách file ---- */
+$('split').onclick=async()=>{
+  const btn=$('split');btn.disabled=true;
+  try{
+    const src=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true});
+    let n=0;
+    for(const t of TITLES){
+      const a=assign[t];if(!a.length)continue;
+      const out=await PDFLib.PDFDocument.create();
+      (await out.copyPages(src,a)).forEach(p=>out.addPage(p));
+      const blob=new Blob([await out.save()],{type:'application/pdf'});
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download=t+'.pdf';document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      n++;await new Promise(r=>setTimeout(r,350));
+    }
+    toast(`Đã tách ${n} file`);
+  }catch(err){toast('Tách file lỗi: '+err.message)}
+  tags();
+};
+</script>
+</body>
+</html>
