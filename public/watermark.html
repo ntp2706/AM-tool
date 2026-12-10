@@ -66,6 +66,15 @@ input[type=range]{height:auto;padding:0;border:0;box-shadow:none;accent-color:va
 label[for="opacity"],label[for="flat"],.opacity-field,.flat-field{display:none}
 @media(max-width:1100px){body{display:block;height:auto}main{display:block}.panel{display:block}.form-grid{grid-template-columns:1fr}.column{min-height:0}#prefixList{flex:none;max-height:240px}#log{flex:none;max-height:160px}.stage{height:70vh;min-height:360px}}
 @media(max-width:650px){.topbar{padding:0 17px}.top-note{display:none}main{padding:14px 14px 25px}}
+#pageTools{flex:none;display:flex;flex-direction:column;gap:6px}
+#pageTools[hidden],#pageTools [hidden]{display:none}
+.page-row{display:flex;align-items:center;gap:6px}
+.page-row .btn{flex:none;height:36px}
+.page-row input[type=text],.page-row select{flex:1;min-width:0}
+.page-row output{flex:1;text-align:center;font-size:12px;font-weight:700}
+.page-row label{display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap}
+.page-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--green)}
+#pageSpec.bad{background:#FF6F75;border-color:#f3545d}
 </style>
 </head>
 <body>
@@ -131,6 +140,20 @@ label[for="opacity"],label[for="flat"],.opacity-field,.flat-field{display:none}
 
    <div class="column">
     <div class="panel-title" style="font-size:13px">Vị trí watermark <span class="panel-hint" style="font-weight:400">kéo để di chuyển</span></div>
+    <div id="pageTools" hidden>
+     <select id="pageFile" aria-label="File đang xem"></select>
+     <div class="page-row">
+      <button type="button" class="btn" id="pagePrev" aria-label="Trang trước">‹</button>
+      <output id="pageNum"></output>
+      <button type="button" class="btn" id="pageNext" aria-label="Trang sau">›</button>
+      <label><input type="checkbox" id="pageOn">Đặt ở trang này</label>
+     </div>
+     <div class="page-row">
+      <input type="text" id="pageSpec" placeholder="Tất cả trang (hoặc 1,3-5)" aria-label="Các trang đặt watermark">
+      <button type="button" class="btn" id="pageAll">Tất cả</button>
+      <button type="button" class="btn" id="pageOnly">Chỉ trang này</button>
+     </div>
+    </div>
     <div class="stage" id="stage"><div id="page"><canvas id="bg"></canvas><div id="wm" hidden></div></div></div>
     <div class="hint" id="posInfo">Đang nạp watermark mặc định…</div>
    </div>
@@ -141,7 +164,7 @@ label[for="opacity"],label[for="flat"],.opacity-field,.flat-field{display:none}
 
 <script>
 const $=id=>document.getElementById(id);
-const S={dir:null,handles:null,files:[],cx:.5,cy:.5,prev:null,sealW:0,sealH:0,tok:0};
+const S={dir:null,handles:null,files:[],cx:.5,cy:.5,prev:null,sealW:0,sealH:0,tok:0,doc:null,fi:0,pn:1,ftok:0,ptok:0};
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
 const LIBS={
  pdflib:['lib/pdf-lib.min.js',CDN+'pdf-lib/1.17.1/pdf-lib.min.js'],
@@ -229,7 +252,7 @@ function layout(){
  $('bg').style.display=(sel==='auto'&&S.prev)?'block':'none';
  if(S.sealW){const sc=$('scale').value/100,ww=pw*sc,wh=ww*S.sealH/S.sealW,wm=$('wm');
   wm.style.width=ww+'px';wm.style.height=wh+'px';
-  wm.style.left=(S.cx*pw-ww/2)+'px';wm.style.top=(S.cy*ph-wh/2)+'px';wm.style.opacity=$('opacity').value/100;
+  wm.style.left=(S.cx*pw-ww/2)+'px';wm.style.top=(S.cy*ph-wh/2)+'px';wm.style.opacity=$('opacity').value/100*(pageSelected()?1:.2);
   $('posInfo').textContent=`Tâm: ${Math.round(S.cx*100)}% ngang, ${Math.round(S.cy*100)}% dọc • Rộng: ${Math.round(sc*100)}% khổ trang • Độ mờ: ${$('opacity').value}%`;}
 }
 ['opacity','scale'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'V').textContent=$(id).value+'%';layout()}));
@@ -242,19 +265,87 @@ $('wm').addEventListener('pointermove',e=>{if(!drag)return;const r=$('page').get
  S.cx=Math.min(1,Math.max(0,(e.clientX-drag.dx-r.left)/r.width));S.cy=Math.min(1,Math.max(0,(e.clientY-drag.dy-r.top)/r.height));layout()});
 $('wm').addEventListener('pointerup',()=>drag=null);
 
-async function previewFirst(){
- S.prev=null;layout();
- if(!S.files.length)return;
+/* ---------- Xem trước & chọn trang ---------- */
+// '' = tất cả trang; "1,3-5" = chỉ các trang đó
+function parsePages(spec,n){
+ const set=new Set(),t=(spec||'').trim();
+ if(!t){for(let i=1;i<=n;i++)set.add(i);return set}
+ for(const part of t.split(',')){
+  const m=/^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(part);
+  const from=m?+m[1]:0,to=m?+(m[2]||m[1]):0;
+  if(!m||from<1||to<from||to>n)throw new Error(`Trang “${t}” không hợp lệ (file có ${n} trang)`);
+  for(let i=from;i<=to;i++)set.add(i);
+ }
+ return set;
+}
+function formatPages(set,n){
+ if(set.size===n)return '';
+ const a=[...set].sort((x,y)=>x-y),out=[];
+ for(let i=0,j;i<a.length;i=j+1){j=i;while(a[j+1]===a[j]+1)j++;out.push(i===j?a[i]:a[i]+'-'+a[j])}
+ return out.join(',');
+}
+function pageSelected(){
+ const f=S.files[S.fi];if(!f||!S.doc)return true;
+ try{return parsePages(f.pages,S.doc.numPages).has(S.pn)}catch{return true}
+}
+function syncPageTools(){
+ const f=S.files[S.fi],n=S.doc?S.doc.numPages:0;
+ $('pageTools').hidden=!f||(n<2&&S.files.length<2);
+ $('pageFile').hidden=S.files.length<2;
+ document.querySelectorAll('#pageTools .page-row').forEach(r=>r.hidden=n<2);
+ if(!f||n<2){layout();return}
+ $('pageNum').textContent=`Trang ${S.pn}/${n}`;
+ $('pagePrev').disabled=S.pn<=1;$('pageNext').disabled=S.pn>=n;
+ if(document.activeElement!==$('pageSpec'))$('pageSpec').value=f.pages||'';
+ let bad=false;try{parsePages(f.pages,n)}catch{bad=true}
+ $('pageSpec').classList.toggle('bad',bad);
+ $('pageOn').checked=pageSelected();
+ layout();
+}
+async function showPage(){
+ const tok=++S.ptok,doc=S.doc;if(!doc)return;
+ const p=await doc.getPage(S.pn),v1=p.getViewport({scale:1});
+ const v=p.getViewport({scale:Math.min(2,900/v1.width)}),off=document.createElement('canvas');off.width=v.width;off.height=v.height;
+ const ox=off.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,off.width,off.height);
+ await p.render({canvasContext:ox,viewport:v}).promise;
+ if(tok!==S.ptok)return;
+ const c=$('bg');c.width=off.width;c.height=off.height;c.getContext('2d').drawImage(off,0,0);
+ S.prev={w:v1.width,h:v1.height};syncPageTools();
+}
+async function openPreview(i){
+ const tok=++S.ftok,f=S.files[i];
+ S.fi=i;S.pn=1;S.doc=null;S.prev=null;S.ptok++;syncPageTools();
+ if(!f)return;
  try{
   await loadLib('pdfjs');await loadLib('worker');
-  const buf=await (await S.files[0].get()).arrayBuffer();
-  const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,p=await doc.getPage(1),v1=p.getViewport({scale:1});
-  const v=p.getViewport({scale:Math.min(2,900/v1.width)}),c=$('bg');c.width=v.width;c.height=v.height;
-  const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);
-  await p.render({canvasContext:cx,viewport:v}).promise;
-  S.prev={w:v1.width,h:v1.height};layout();
- }catch(e){S.prev=null;layout()}
+  const buf=await (await f.get()).arrayBuffer();
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+  if(tok!==S.ftok)return;
+  S.doc=doc;syncPageTools();await showPage();
+ }catch(e){if(tok===S.ftok){S.doc=null;S.prev=null;syncPageTools()}}
 }
+function previewFirst(){
+ $('pageFile').replaceChildren(...S.files.map((f,i)=>new Option(f.name,i)));
+ return openPreview(0);
+}
+function goPage(d){
+ if(!S.doc)return;
+ S.pn=Math.min(S.doc.numPages,Math.max(1,S.pn+d));syncPageTools();showPage();
+}
+function setPages(spec){S.files[S.fi].pages=spec;syncPageTools()}
+$('pageFile').onchange=e=>openPreview(+e.target.value);
+$('pagePrev').onclick=()=>goPage(-1);
+$('pageNext').onclick=()=>goPage(1);
+$('pageSpec').oninput=e=>setPages(e.target.value);
+$('pageAll').onclick=()=>setPages('');
+$('pageOnly').onclick=()=>setPages(S.doc.numPages>1?String(S.pn):'');
+$('pageOn').onchange=e=>{
+ const n=S.doc.numPages;let set;
+ try{set=parsePages(S.files[S.fi].pages,n)}catch{set=new Set()}
+ e.target.checked?set.add(S.pn):set.delete(S.pn);
+ if(!set.size){$('status').textContent='Cần giữ ít nhất 1 trang đặt watermark.';syncPageTools();return}
+ setPages(formatPages(set,n));
+};
 
 $('pageColor').addEventListener('change',()=>{
  if($('pageColor').value==='gray'){$('flat').value='raster';$('flat').disabled=true}else $('flat').disabled=false;
@@ -323,7 +414,7 @@ async function rasterize(buf,gray){
  return out;
 }
 
-async function processPdf(buf,seal,parts){
+async function processPdf(buf,seal,parts,pageSpec){
  const {PDFDocument}=PDFLib;let doc;
  const gray=$('pageColor').value==='gray';
  if($('flat').value==='raster'||gray)doc=await rasterize(buf,gray);
@@ -332,7 +423,9 @@ async function processPdf(buf,seal,parts){
   doc.getPages().forEach(p=>{try{p.node.delete(PDFLib.PDFName.of('Annots'))}catch(e){}});}
  const sealImg=await doc.embedPng(seal.bytes),sc=$('scale').value/100,op=$('opacity').value/100;
  const embs=[];for(const p of parts)embs.push(await doc.embedPng(p.a.bytes));
- for(const pg of doc.getPages()){
+ const pages=doc.getPages(),chosen=parsePages(pageSpec,pages.length);
+ for(const [index,pg] of pages.entries()){
+  if(!chosen.has(index+1))continue;
   const {width:W,height:H}=pg.getSize(),w=W*sc,h=w*seal.h/seal.w;
   const x0=S.cx*W-w/2,y0=H-(S.cy*H+h/2),k=w/seal.w;
   pg.drawImage(sealImg,{x:x0,y:y0,width:w,height:h,opacity:op});
@@ -378,7 +471,7 @@ $('btnRun').onclick=async()=>{
   const f=S.files[i];$('status').textContent=`Đang xử lý ${i+1}/${S.files.length}: ${f.name}`;
   try{
    const outName=prefixOf(i)+f.name;
-   const bytes=await processPdf(await (await f.get()).arrayBuffer(),seal,parts);
+   const bytes=await processPdf(await (await f.get()).arrayBuffer(),seal,parts,f.pages);
    if(outDir){const w=await (await outDir.getFileHandle(outName,{create:true})).createWritable();await w.write(bytes);await w.close()}
    else results.push({name:outName,bytes});
    ok++;log('✓ '+f.name+' → '+outName,'ok');
