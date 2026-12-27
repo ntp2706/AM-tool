@@ -9,8 +9,14 @@
 :root{--green:#4CAF50;--green-dark:#388e3c;--green-soft:#eaf6eb;--ink:#203027;--muted:#718078;--line:#dce8df;--bg:#f4f8f5;--shadow:0 8px 28px rgba(36,83,48,.08);color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,-apple-system,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
-.topbar{background:#fff;border-bottom:1px solid var(--line);padding:calc(11px + env(safe-area-inset-top)) 17px 11px;display:flex;align-items:center;gap:10px;font-weight:750;font-size:16px}
+.topbar{flex:none;min-height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px}
 .logo{width:30px;height:30px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center}
+.brand{display:flex;align-items:center;min-width:0}
+.brand-tabs{display:flex;align-items:center;gap:4px;margin-left:10px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.brand-tabs::-webkit-scrollbar{display:none}
+.brand-tab{flex:none;padding:7px 10px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:650;text-decoration:none}
+.brand-tab:hover,.brand-tab[aria-current=page]{background:var(--green-soft);color:var(--green-dark)}
+@media(max-width:650px){.topbar{padding:0 17px}}
 main{max-width:760px;margin:auto;padding:14px;display:grid;gap:14px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
 h2{font-size:14px;margin:0 0 10px}
@@ -37,7 +43,9 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0
 </style>
 </head>
 <body>
-<header class="topbar"><div class="logo">▣</div>Scan tài liệu</header>
+<header class="topbar">
+  <div class="brand"><div class="logo">✓</div><nav class="brand-tabs" aria-label="Điều hướng chính"><a class="brand-tab" href="/">Hợp đồng+</a><a class="brand-tab" href="/scan.html" aria-current="page">Scan+</a><a class="brand-tab" href="/watermark.html">Chứng từ+</a><a class="brand-tab" href="/bbnt.html">Nghiệm thu +</a><a class="brand-tab" href="/taichiem.html">Tái chiếm+</a><a class="brand-tab" href="/migrate.html">Format excel +</a><a class="brand-tab" href="/slit.html">Tách chứng từ+</a><a class="brand-tab" href="/more.html">More+</a></nav></div>
+</header>
 <main>
 <section class="panel">
 <h2>Thêm trang</h2>
